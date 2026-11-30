@@ -1,90 +1,33 @@
+name: eurekabank-rest-local
 services:
   mysql:
-    image: dhi.io/mysql:9-debian-dev
-    container_name: eurekabank_mysql
+    image: mysql:8.4
+    container_name: eurekabank_rest_mysql
     environment:
-      MYSQL_ROOT_PASSWORD: admin
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-admin}
+      MYSQL_DATABASE: eurekabank_db
+      MYSQL_USER: MONSTER
+      MYSQL_PASSWORD: ${MYSQL_APP_PASSWORD:-MONSTER9}
+      TZ: America/Guayaquil
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+      - --default-time-zone=-05:00
+      - --sql-mode=STRICT_TRANS_TABLES,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION
     ports:
-      - "3307:3306"
+      - "127.0.0.1:${MYSQL_LOCAL_PORT:-3308}:3306"
     volumes:
       - mysql_data:/var/lib/mysql
+      - ./01-modelo.sql:/docker-entrypoint-initdb.d/01-modelo.sql:ro
+      - ./02-datos.sql:/docker-entrypoint-initdb.d/02-datos.sql:ro
+      - ./03-permisos.sql:/docker-entrypoint-initdb.d/03-permisos.sql:ro
     healthcheck:
-      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
-      interval: 10s
+      test: ["CMD-SHELL", "MYSQL_PWD=\"$$MYSQL_ROOT_PASSWORD\" mysql -h127.0.0.1 -uroot -Nse \"SELECT COUNT(*)=8 FROM information_schema.tables WHERE table_schema='eurekabank_db' AND table_type='BASE TABLE'\" | grep -qx 1"]
+      interval: 5s
       timeout: 5s
-      retries: 10
-      start_period: 30s
-    networks:
-      - red_arquitectura
+      retries: 30
+      start_period: 40s
     restart: unless-stopped
-
-  # La imagen dhi.io/mysql solo configura el usuario root y no procesa
-  # /docker-entrypoint-initdb.d. Por eso el modelo y los datos se aplican
-  # con contenedores de un solo uso, en ese orden.
-  #
-  # Paso 1: modelo (base de datos, usuarios y DDL del MER).
-  mysql-modelo:
-    image: dhi.io/mysql:9-debian-dev
-    container_name: eurekabank_mysql_modelo
-    depends_on:
-      mysql:
-        condition: service_healthy
-    environment:
-      MYSQL_ROOT_PASSWORD: admin
-    volumes:
-      - ./01-modelo.sql:/scripts/01-modelo.sql:ro
-    entrypoint: ["/bin/bash", "-c"]
-    command:
-      - |
-        set -e
-        export MYSQL_PWD="$$MYSQL_ROOT_PASSWORD"
-        echo "Esperando a que MySQL acepte conexiones..."
-        until mysqladmin ping -h mysql -uroot --silent; do sleep 2; done
-        TABLAS=$$(mysql -h mysql -uroot -N -e "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='arquitectura_db' AND table_name='USUARIO';")
-        if [ "$$TABLAS" -gt 0 ]; then
-          echo "El modelo ya existe; se omite 01-modelo.sql."
-        else
-          echo "Ejecutando 01-modelo.sql (modelo)..."
-          mysql -h mysql -uroot < /scripts/01-modelo.sql
-          echo "01-modelo.sql ejecutado correctamente."
-        fi
-    networks:
-      - red_arquitectura
-    restart: "no"
-
-  # Paso 2: datos iniciales. Solo arranca si el modelo terminó con éxito.
-  mysql-datos:
-    image: dhi.io/mysql:9-debian-dev
-    container_name: eurekabank_mysql_datos
-    depends_on:
-      mysql-modelo:
-        condition: service_completed_successfully
-    environment:
-      MYSQL_ROOT_PASSWORD: admin
-    volumes:
-      - ./02-datos.sql:/scripts/02-datos.sql:ro
-    entrypoint: ["/bin/bash", "-c"]
-    command:
-      - |
-        set -e
-        export MYSQL_PWD="$$MYSQL_ROOT_PASSWORD"
-        FILAS=$$(mysql -h mysql -uroot -N -e "SELECT COUNT(*) FROM arquitectura_db.USUARIO;")
-        if [ "$$FILAS" -gt 0 ]; then
-          echo "Los datos ya estan cargados; se omite 02-datos.sql."
-        else
-          echo "Ejecutando 02-datos.sql (datos)..."
-          mysql -h mysql -uroot < /scripts/02-datos.sql
-          echo "02-datos.sql ejecutado correctamente."
-        fi
-    networks:
-      - red_arquitectura
-    restart: "no"
-
 volumes:
   mysql_data:
-    name: eurekabank_mysql_data
-
-networks:
-  red_arquitectura:
-    name: arquitectura_network
-    driver: bridge
+    name: eurekabank_rest_mysql_taller_data

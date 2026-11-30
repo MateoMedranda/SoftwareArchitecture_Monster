@@ -1,158 +1,134 @@
-/*==============================================================*/
-/* EUREKABANK - 01. MODELO                                      */
-/* Base de datos, usuarios y esquema (MER)                      */
-/* Motor: MySQL 9                                               */
-/*                                                              */
-/* Usuarios creados:                                            */
-/*   MONSTER / MONSTER9  -> usuario de aplicacion (Payara)      */
-/*   admin   / admin     -> usuario administrador               */
-/*   root    / admin     -> creado por la imagen de Docker      */
-/*==============================================================*/
+-- Esquema del TALLER MASHUP EUREKABANK JAVA_MySQL.
+-- Ocho tablas: DDL del documento, sin tablas auxiliares ni vistas adicionales.
+-- Destino: base NUEVA. IF NOT EXISTS no migra estructuras antiguas.
+CREATE DATABASE IF NOT EXISTS eurekabank_db
+CHARACTER SET utf8mb4
+COLLATE utf8mb4_unicode_ci;
+USE eurekabank_db;
+SET NAMES utf8mb4;
 
-/*--------------------------------------------------------------*/
-/* 1. Base de datos                                             */
-/*--------------------------------------------------------------*/
-create database if not exists arquitectura_db
-   default character set utf8mb4
-   collate utf8mb4_unicode_ci;
+CREATE TABLE IF NOT EXISTS clientes (
+    id_cliente BIGINT AUTO_INCREMENT PRIMARY KEY,
+    identificacion VARCHAR(20) NOT NULL UNIQUE,
+    nombre VARCHAR(80) NOT NULL,
+    apellido VARCHAR(80) NOT NULL,
+    correo VARCHAR(120) NOT NULL UNIQUE,
+    telefono VARCHAR(20),
+    fecha_registro TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
 
-use arquitectura_db;
+CREATE TABLE IF NOT EXISTS usuarios (
+    id_usuario BIGINT AUTO_INCREMENT PRIMARY KEY,
+    id_cliente BIGINT NOT NULL UNIQUE,
+    username VARCHAR(50) NOT NULL UNIQUE,
+    password_hash VARCHAR(255) NOT NULL,
+    rol VARCHAR(20) NOT NULL DEFAULT 'CLIENTE',
+    activo BOOLEAN NOT NULL DEFAULT TRUE,
+    CONSTRAINT fk_usuario_cliente
+    FOREIGN KEY (id_cliente)
+    REFERENCES clientes(id_cliente)
+) ENGINE=InnoDB;
 
-/*--------------------------------------------------------------*/
-/* 2. Usuarios y privilegios                                    */
-/*--------------------------------------------------------------*/
-create user if not exists 'MONSTER'@'%' identified by 'MONSTER9';
-alter user 'MONSTER'@'%' identified by 'MONSTER9';
-grant all privileges on `arquitectura_db`.* to 'MONSTER'@'%';
+CREATE TABLE IF NOT EXISTS cuentas (
+    id_cuenta BIGINT AUTO_INCREMENT PRIMARY KEY,
+    id_cliente BIGINT NOT NULL,
+    numero_cuenta VARCHAR(30) NOT NULL UNIQUE,
+    tipo VARCHAR(30) NOT NULL,
+    saldo DECIMAL(15,2) NOT NULL DEFAULT 0.00,
+    moneda CHAR(3) NOT NULL DEFAULT 'USD',
+    estado VARCHAR(20) NOT NULL DEFAULT 'ACTIVA',
+CONSTRAINT fk_cuenta_cliente
+    FOREIGN KEY (id_cliente)
+    REFERENCES clientes(id_cliente)
+) ENGINE=InnoDB;
 
-create user if not exists 'admin'@'%' identified by 'admin';
-alter user 'admin'@'%' identified by 'admin';
-grant all privileges on *.* to 'admin'@'%' with grant option;
+CREATE TABLE IF NOT EXISTS movimientos (
+    id_movimiento BIGINT AUTO_INCREMENT PRIMARY KEY,
+    id_cuenta BIGINT NOT NULL,
+    tipo VARCHAR(20) NOT NULL,
+    valor DECIMAL(15,2) NOT NULL,
+    fecha TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    descripcion VARCHAR(255),
+    saldo_resultante DECIMAL(15,2) NOT NULL,
+    CONSTRAINT fk_movimiento_cuenta
+    FOREIGN KEY (id_cuenta)
+    REFERENCES cuentas(id_cuenta)
+) ENGINE=InnoDB;
 
-flush privileges;
+CREATE TABLE IF NOT EXISTS establecimientos (
+    id_establecimiento BIGINT AUTO_INCREMENT PRIMARY KEY,
+    nombre VARCHAR(120) NOT NULL,
+    ruc VARCHAR(20) NOT NULL UNIQUE,
+    direccion VARCHAR(200),
+    telefono VARCHAR(20),
+    correo VARCHAR(120),
+    id_cuenta_receptora BIGINT NOT NULL,
+    estado VARCHAR(20) NOT NULL DEFAULT 'ACTIVO',
+    fecha_registro TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_establecimiento_cuenta
+    FOREIGN KEY (id_cuenta_receptora)
+    REFERENCES cuentas(id_cuenta),
+    CONSTRAINT uq_cuenta_comercio
+    UNIQUE (id_cuenta_receptora)
+) ENGINE=InnoDB;
 
-/*--------------------------------------------------------------*/
-/* 3. Esquema (MER EUREKABANK)                                  */
-/*--------------------------------------------------------------*/
-set foreign_key_checks = 0;
+CREATE TABLE IF NOT EXISTS codigos_qr (
+    id_qr BIGINT AUTO_INCREMENT PRIMARY KEY,
+    id_establecimiento BIGINT NOT NULL,
+    token CHAR(36) NOT NULL UNIQUE,
+    estado VARCHAR(20) NOT NULL DEFAULT 'ACTIVO',
+    fecha_creacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    fecha_expiracion DATETIME NULL,
+    CONSTRAINT fk_qr_establecimiento
+    FOREIGN KEY (id_establecimiento)
+    REFERENCES establecimientos(id_establecimiento)
+) ENGINE=InnoDB;
 
-drop table if exists PERTENECE;
-drop table if exists TRANSACCION;
-drop table if exists TOKEN;
-drop table if exists CUENTA;
-drop table if exists USUARIO;
-drop table if exists SUCURSAL;
-drop table if exists ROL;
+CREATE TABLE IF NOT EXISTS pagos (
+    id_pago BIGINT AUTO_INCREMENT PRIMARY KEY,
+    referencia VARCHAR(50) NOT NULL UNIQUE,
+    id_cliente BIGINT NOT NULL,
+    id_cuenta_origen BIGINT NOT NULL,
+    id_establecimiento BIGINT NOT NULL,
+    id_qr BIGINT NOT NULL,
+    importe DECIMAL(15,2) NOT NULL,
+    moneda CHAR(3) NOT NULL DEFAULT 'USD',
+    estado VARCHAR(20) NOT NULL DEFAULT 'PENDIENTE',
+    clave_idempotencia VARCHAR(64) NOT NULL UNIQUE,
+    fecha_pago TIMESTAMP NULL,
+    fecha_creacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_pago_cliente
+    FOREIGN KEY (id_cliente)
+    REFERENCES clientes(id_cliente),
+    CONSTRAINT fk_pago_cuenta
+    FOREIGN KEY (id_cuenta_origen)
+    REFERENCES cuentas(id_cuenta),
+    CONSTRAINT fk_pago_establecimiento
+    FOREIGN KEY (id_establecimiento)
+    REFERENCES establecimientos(id_establecimiento),
+    CONSTRAINT fk_pago_qr
+    FOREIGN KEY (id_qr)
+    REFERENCES codigos_qr(id_qr),
+    CONSTRAINT chk_pago_importe
+    CHECK (importe > 0)
+) ENGINE=InnoDB;
 
-set foreign_key_checks = 1;
-
-/*==============================================================*/
-/* Table: ROL                                                   */
-/*==============================================================*/
-create table ROL
-(
-   ROL_ID               varchar(36) not null,
-   ROL_NOMBRE           varchar(36) not null,
-   primary key (ROL_ID),
-   unique key UK_ROL_NOMBRE (ROL_NOMBRE)
-) engine=InnoDB default charset=utf8mb4 collate=utf8mb4_unicode_ci;
-
-/*==============================================================*/
-/* Table: SUCURSAL                                              */
-/*==============================================================*/
-create table SUCURSAL
-(
-   SUCURSAL_ID          varchar(36) not null,
-   SUCURSAL_NOMBRE      varchar(64) not null,
-   primary key (SUCURSAL_ID)
-) engine=InnoDB default charset=utf8mb4 collate=utf8mb4_unicode_ci;
-
-/*==============================================================*/
-/* Table: USUARIO                                               */
-/*==============================================================*/
-create table USUARIO
-(
-   USUARIO_NOMBRE       varchar(36) not null,
-   USUARIO_ID           varchar(36) not null,
-   ROL_ID               varchar(36),
-   USUARIO_APELLIDO     varchar(36) not null,
-   USUARIO_TELEFONO     varchar(36) not null,
-   USUARIO_USUARIO      varchar(36) not null,
-   USUARIO_CONTRASEANIA varchar(64) not null,
-   primary key (USUARIO_ID),
-   unique key UK_USUARIO_USUARIO (USUARIO_USUARIO)
-) engine=InnoDB default charset=utf8mb4 collate=utf8mb4_unicode_ci;
-
-/*==============================================================*/
-/* Table: CUENTA                                                */
-/*==============================================================*/
-create table CUENTA
-(
-   CUENTA_SALDO         decimal(15,2) not null,
-   CUENTA_ESTADO        varchar(24) not null,
-   CUENTA_ID            varchar(36) not null,
-   CUENTA_NUMERO        varchar(10) not null,
-   SUCURSAL_ID          varchar(36),
-   primary key (CUENTA_ID),
-   unique key UK_CUENTA_NUMERO (CUENTA_NUMERO)
-) engine=InnoDB default charset=utf8mb4 collate=utf8mb4_unicode_ci;
-
-/*==============================================================*/
-/* Table: PERTENECE                                             */
-/*==============================================================*/
-create table PERTENECE
-(
-   CUENTA_ID            varchar(36) not null,
-   USUARIO_ID           varchar(36) not null,
-   primary key (CUENTA_ID, USUARIO_ID)
-) engine=InnoDB default charset=utf8mb4 collate=utf8mb4_unicode_ci;
-
-/*==============================================================*/
-/* Table: TOKEN                                                 */
-/*==============================================================*/
-create table TOKEN
-(
-   TOKEN_TOKEN          varchar(124) not null,
-   TOKEN_ESTADO         varchar(24) not null,
-   TOKEN_ID             varchar(36) not null,
-   USUARIO_ID           varchar(36) not null,
-   TOKEN_CREADO_EN      datetime not null default current_timestamp,
-   primary key (TOKEN_ID)
-) engine=InnoDB default charset=utf8mb4 collate=utf8mb4_unicode_ci;
-
-/*==============================================================*/
-/* Table: TRANSACCION                                           */
-/*==============================================================*/
-create table TRANSACCION
-(
-   TRANSACCION_ID       varchar(36) not null,
-   CUENTA_ID            varchar(36) not null,
-   TRANSACCION_SALDO    decimal(10,2) not null,
-   TRANSACCION_TIPO     varchar(36) not null,
-   TRANSACCION_SALDO_ANTERIOR decimal(12,2) not null,
-   TRANSACCION_SALDO_POSTERIOR decimal(12,2) not null,
-   TRANSACCION_CREADO_EN datetime not null,
-   TRANSACCION_CREADO_POR varchar(36) not null,
-   primary key (TRANSACCION_ID)
-) engine=InnoDB default charset=utf8mb4 collate=utf8mb4_unicode_ci;
-
-/*==============================================================*/
-/* Foreign keys                                                 */
-/*==============================================================*/
-alter table CUENTA add constraint FK_TIENE foreign key (SUCURSAL_ID)
-      references SUCURSAL (SUCURSAL_ID) on delete restrict on update restrict;
-
-alter table PERTENECE add constraint FK_PERTENECE foreign key (CUENTA_ID)
-      references CUENTA (CUENTA_ID) on delete restrict on update restrict;
-
-alter table PERTENECE add constraint FK_PERTENECE2 foreign key (USUARIO_ID)
-      references USUARIO (USUARIO_ID) on delete restrict on update restrict;
-
-alter table TOKEN add constraint FK_TIENE_ASIGNADO foreign key (USUARIO_ID)
-      references USUARIO (USUARIO_ID) on delete restrict on update restrict;
-
-alter table TRANSACCION add constraint FK_GENERA foreign key (CUENTA_ID)
-      references CUENTA (CUENTA_ID) on delete restrict on update restrict;
-
-alter table USUARIO add constraint FK_PUEDE_SER foreign key (ROL_ID)
-      references ROL (ROL_ID) on delete restrict on update restrict;
+CREATE TABLE IF NOT EXISTS agencias (
+    id_agencia BIGINT AUTO_INCREMENT PRIMARY KEY,
+    codigo VARCHAR(15) NOT NULL UNIQUE,
+    nombre VARCHAR(100) NOT NULL,
+    direccion VARCHAR(200) NOT NULL,
+    ciudad VARCHAR(80) NOT NULL,
+    provincia VARCHAR(80) NOT NULL,
+    telefono VARCHAR(20),
+    correo VARCHAR(120),
+    latitud DECIMAL(10,7) NOT NULL,
+    longitud DECIMAL(10,7) NOT NULL,
+    horario VARCHAR(150),
+    servicios VARCHAR(500),
+    estado ENUM('ACTIVA','INACTIVA')
+        NOT NULL DEFAULT 'ACTIVA',
+    fecha_registro TIMESTAMP
+        DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_agencia_estado (estado)
+) ENGINE=InnoDB;

@@ -11,7 +11,24 @@ Base URL: `http://localhost:8080/EUREKABANK-RESTFUL/api`. Todas las respuestas s
 
 Se conservan las reglas de autorización, validaciones, transacciones JDBC, auditoría, transferencias atómicas, reversas y bloqueos temporales. Los errores de negocio se devuelven como JSON (`codigo`, `mensaje`, `detalle`) y código HTTP apropiado.
 
-Configure `EUREKABANK_URL` con la URL base de la API. Para iniciar la base: `docker compose up -d`.
+Configure `EUREKABANK_URL` con la URL base de la API.
+
+Para iniciar y verificar la base local desde PowerShell:
+
+```powershell
+& '.\iniciar-bdd.ps1'
+```
+
+MySQL se publica en `127.0.0.1:3308`, base `eurekabank_db`, usuario
+`MONSTER` y contrasena local `MONSTER9`. El contenedor `eurekabank_rest_mysql`
+utiliza su propio volumen y conserva los datos del proyecto SOAP anterior.
+La guia completa, usuarios, saldos, agencias y consultas estan en
+[`../03. BDD/README.md`](../03.%20BDD/README.md).
+
+La carga local contiene exclusivamente las ocho tablas del DDL del taller:
+clientes, usuarios, cuentas, movimientos, establecimientos, codigos_qr, pagos
+y agencias. El servidor Java anterior requiere adaptar sus DAO, identificadores
+y autenticacion para ese esquema; esta etapa no lo migra automaticamente.
 
 ## OpenAPI y Swagger UI
 

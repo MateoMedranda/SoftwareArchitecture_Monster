@@ -36,3 +36,6 @@ Thumbs.db
 *.jks
 *.keystore
 key.properties
+
+# Respaldos locales de la base; no se cargan en Docker ni se versionan.
+03. BDD/respaldos/
