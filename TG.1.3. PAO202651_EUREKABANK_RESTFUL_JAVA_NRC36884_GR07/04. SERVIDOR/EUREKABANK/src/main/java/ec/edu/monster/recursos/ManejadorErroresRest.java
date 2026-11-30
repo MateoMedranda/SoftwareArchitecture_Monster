@@ -45,6 +45,15 @@ public class ManejadorErroresRest implements ExceptionMapper<Exception> {
         if ("ACCESO_DENEGADO".equals(codigo)) {
             return 403;
         }
+        if ("SERVICIO_EXTERNO_INTERRUMPIDO".equals(codigo)) {
+            return 503;
+        }
+        if (codigo.startsWith("SERVICIO_EXTERNO_")) {
+            return 502;
+        }
+        if (codigo.startsWith("MONEDA_NO_SOPORTADA")) {
+            return 400;
+        }
         if (codigo.endsWith("NO_ENCONTRADA") || codigo.endsWith("NO_ENCONTRADO")) {
             return 404;
         }

@@ -8,10 +8,21 @@ Base URL: `http://localhost:8080/EUREKABANK-RESTFUL/api`. Todas las respuestas s
 - Disponibilidad y long polling: `/cuentas/{id}/disponibilidad`
 - Movimientos, transferencias y reversas: `/transacciones`
 - Asignaciones cuenta/usuario: `/asignaciones`
+- Conversión con Frankfurter: `POST /conversion`
 
 Se conservan las reglas de autorización, validaciones, transacciones JDBC, auditoría, transferencias atómicas, reversas y bloqueos temporales. Los errores de negocio se devuelven como JSON (`codigo`, `mensaje`, `detalle`) y código HTTP apropiado.
 
 Configure `EUREKABANK_URL` con la URL base de la API. Para iniciar la base: `docker compose up -d`.
+
+## Conversión con Frankfurter
+
+`POST /api/conversion` requiere `Authorization: Bearer <JWT>` y recibe JSON:
+
+```json
+{"importe": 2500.00, "origen": "USD", "destino": "EUR"}
+```
+
+La respuesta contiene `importe`, `origen`, `destino`, `tasa`, `resultado` y `fecha`. La tasa y su fecha se consultan a Frankfurter v2; no se persisten datos ni se modifican saldos.
 
 ## OpenAPI y Swagger UI
 

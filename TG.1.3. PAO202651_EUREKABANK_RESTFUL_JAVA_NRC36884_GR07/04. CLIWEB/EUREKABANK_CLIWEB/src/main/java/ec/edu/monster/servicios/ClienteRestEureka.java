@@ -29,6 +29,14 @@ public final class ClienteRestEureka {
         return r;
     }
 
+    public ConversionVista convertir(String t, BigDecimal importe, String origen, String destino) throws Exception {
+        String body = "{\"importe\":" + importe.toPlainString()
+                + ",\"origen\":" + q(origen) + ",\"destino\":" + q(destino) + "}";
+        JsonObject x = obj(call("POST", "/conversion", t, body));
+        return new ConversionVista(d(x, "importe"), s(x, "origen"), s(x, "destino"),
+                d(x, "tasa"), d(x, "resultado"), s(x, "fecha"));
+    }
+
     public Map<String, String> disponibilidades(String t) throws Exception {
         Map<String, String> r = new HashMap<>();
         for (JsonValue v : arr(call("GET", "/cuentas/disponibilidades", t, null))) {
