@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core"
+      xmlns:ui="jakarta.faces.facelets" xmlns:a="http://xmlns.jcp.org/jsf/passthrough">
+<f:metadata>
+  <f:viewAction action="#{pagoQrBean.validarAcceso}"/>
+  <f:viewAction action="#{pagoQrBean.cargarCuentas}" if="#{sesionBean.activa}"/>
+</f:metadata>
+<h:head>
+  <title>EUREKABANK · Pago QR</title>
+  <h:outputStylesheet library="css" name="eureka.css"/>
+  <h:outputStylesheet library="css" name="pago-qr.css"/>
+  <h:outputScript library="js" name="html5-qrcode.min.js"/>
+</h:head>
+<h:body>
+  <header class="topbar">
+    <a class="brand" href="panel.xhtml">
+      <h:graphicImage library="img" name="logo.png" styleClass="brand-logo small"/>
+      <span>◆ EUREKABANK</span>
+    </a>
+    <nav>
+      <a href="panel.xhtml">Panel</a>
+      <span>Hola, #{sesionBean.nombre}</span>
+      <h:form styleClass="inline">
+        <h:commandButton value="Salir" action="#{sesionBean.salir}" styleClass="ghost"/>
+      </h:form>
+    </nav>
+  </header>
+
+  <main class="shell qr-shell">
+    <section class="qr-hero">
+      <div>
+        <p class="eyebrow">PAGO CON QR</p>
+        <h1>Paga escaneando.<br/>Confirma en segundos.</h1>
+        <p>Escanea el código QR del comercio, verifica sus datos, selecciona tu cuenta e ingresa el importe. Al finalizar verás el comprobante del pago.</p>
+      </div>
+      <div class="qr-secure">✓<b>Pago protegido</b><small>El servidor valida el QR, el saldo y la cuenta antes de confirmar.</small></div>
+    </section>
+
+    <h:form id="pagoQrForm" styleClass="qr-form">
+      <h:panelGroup id="qrMessages" layout="block">
+        <h:panelGroup rendered="#{not empty pagoQrBean.mensaje}" layout="block"
+                      styleClass="alert #{pagoQrBean.mensajeExito ? 'qr-alert-ok' : 'error'}">
+          #{pagoQrBean.mensaje}
+        </h:panelGroup>
+        <h:messages id="qrValidationMessages" layout="list" styleClass="alert error"/>
+      </h:panelGroup>
+
+      <h:panelGroup rendered="#{empty pagoQrBean.pago}" layout="block">
+        <ui:fragment rendered="#{empty pagoQrBean.qr}">
+        <section class="qr-scan-grid">
+          <article class="surface qr-camera-card">
+            <p class="qr-step"><b>1</b> ESCANEA EL QR</p>
+            <h2>Cámara del dispositivo</h2>
+            <p>Apunta la cámara al código QR del comercio. La validación es automática al detectarlo.</p>
+            <div class="qr-camera-frame">
+              <div id="qrReader" class="qr-reader"></div>
+              <div class="qr-camera-placeholder" id="qrCameraPlaceholder">
+                <span class="qr-camera-icon">▣</span>
+                <strong>Tu cámara está lista</strong>
+                <span>Abre la cámara y coloca el QR dentro del recuadro.</span>
+              </div>
+            </div>
+            <div class="qr-camera-actions">
+              <button type="button" class="primary" onclick="iniciarCamara()">Abrir cámara</button>
+              <button type="button" class="ghost" onclick="detenerCamara()">Detener cámara</button>
+            </div>
+            <p class="qr-status" id="qrCameraStatus">La cámara requiere localhost o HTTPS.</p>
+            <p class="qr-hint">Si el navegador no permite la cámara o no detecta el código, usa la validación manual de la derecha.</p>
+          </article>
+
+          <article class="surface qr-manual-card">
+            <p class="qr-step"><b>2</b> O PEGA EL CONTENIDO</p>
+            <h2>Validar QR manualmente</h2>
+            <p>Pega el token del QR o el contenido completo <b>EUREKABANK|PAY|token</b>.</p>
+            <h:inputTextarea id="contenidoQr" value="#{pagoQrBean.contenidoQr}" styleClass="field qr-token-input"
+                             rows="4" a:placeholder="EUREKABANK|PAY|xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"/>
+            <h:commandButton id="validarQrBtn" value="Validar QR" action="#{pagoQrBean.validarQr}"
+                             styleClass="primary" onclick="detenerCamara();"/>
+            <p class="qr-hint">La validación consulta el comercio y la cuenta receptora sin mover dinero.</p>
+          </article>
+        </section>
+        </ui:fragment>
+
+        <ui:fragment rendered="#{not empty pagoQrBean.qr}">
+        <article class="surface qr-pay-card">
+          <p class="qr-step"><b>3</b> CONFIRMA EL PAGO</p>
+          <h2>Datos del comercio</h2>
+          <p>Revisa que el comercio sea el correcto antes de confirmar.</p>
+
+          <div class="qr-merchant">
+            <div><span>COMERCIO</span><strong>#{pagoQrBean.qr.establecimientoNombre}</strong></div>
+            <div><span>CUENTA RECEPTORA</span><strong>#{pagoQrBean.qr.cuentaReceptoraEnmascarada}</strong></div>
+            <div><span>VIGENCIA</span><strong>#{pagoQrBean.qr.expiraEn}</strong></div>
+          </div>
+
+          <div class="qr-pay-layout">
+            <div class="qr-summary">
+              <div class="qr-summary-line"><span>ESTADO DEL QR</span><strong>#{pagoQrBean.qr.estado}</strong></div>
+              <div class="qr-summary-line"><span>MONEDA</span><strong>USD</strong></div>
+              <div class="qr-summary-line"><span>CUENTA DE ORIGEN</span><strong>#{empty pagoQrBean.cuentaOrigenSeleccionada ? 'Por seleccionar' : pagoQrBean.cuentaOrigenSeleccionada.numero}</strong></div>
+              <div class="qr-summary-total">
+                <span>IMPORTE A PAGAR</span>
+                <strong>$
+                  <h:outputText value="#{pagoQrBean.importe}">
+                    <f:convertNumber minFractionDigits="2" maxFractionDigits="2"/>
+                  </h:outputText>
+                </strong>
+              </div>
+            </div>
+
+            <div class="qr-pay-form">
+              <label for="pagoQrForm:cuentaOrigen">Cuenta de origen</label>
+              <h:selectOneMenu id="cuentaOrigen" value="#{pagoQrBean.cuentaOrigenId}" styleClass="field"
+                               disabled="#{empty pagoQrBean.cuentas}" required="true">
+                <f:selectItem itemLabel="Selecciona una cuenta" itemValue="" noSelectionOption="true"/>
+                <f:selectItems value="#{pagoQrBean.cuentas}" var="cuenta" itemValue="#{cuenta.id}"
+                               itemLabel="#{cuenta.numero} · saldo $#{cuenta.saldo}"/>
+              </h:selectOneMenu>
+              <h:panelGroup layout="block" styleClass="qr-hint" rendered="#{not empty pagoQrBean.cuentaOrigenSeleccionada}">
+                Saldo disponible: $<h:outputText value="#{pagoQrBean.cuentaOrigenSeleccionada.saldo}"><f:convertNumber minFractionDigits="2" maxFractionDigits="2"/></h:outputText>
+                · Disponibilidad: #{pagoQrBean.cuentaOrigenSeleccionada.disponibilidad}
+              </h:panelGroup>
+              <h:panelGroup layout="block" styleClass="qr-empty" rendered="#{empty pagoQrBean.cuentas}">
+                No tienes cuentas activas disponibles para pagar.
+              </h:panelGroup>
+
+              <label for="pagoQrForm:importe">Importe a pagar</label>
+              <h:inputText id="importe" value="#{pagoQrBean.importe}" styleClass="field" required="true"
+                           a:inputmode="decimal" a:placeholder="0.00"/>
+
+              <h:commandButton value="#{pagoQrBean.procesando ? 'Procesando...' : 'Pagar ahora'}"
+                               action="#{pagoQrBean.pagar}" styleClass="primary qr-pay-button"
+                               disabled="#{pagoQrBean.procesando or empty pagoQrBean.cuentas}"
+                               onclick="if(this.dataset.busy==='1'){return false;}this.dataset.busy='1';this.value='Procesando...';"/>
+
+              <h:commandButton value="Escanear otro QR" action="#{pagoQrBean.nuevoPago}" immediate="true"
+                               styleClass="ghost" onclick="detenerCamara();"/>
+            </div>
+          </div>
+        </article>
+        </ui:fragment>
+      </h:panelGroup>
+
+      <ui:fragment rendered="#{not empty pagoQrBean.pago}">
+      <article class="surface qr-receipt">
+        <div class="qr-receipt-head">
+          <span class="qr-receipt-check">✓</span>
+          <div>
+            <p class="eyebrow">PAGO COMPLETADO</p>
+            <h2>Comprobante de pago</h2>
+          </div>
+        </div>
+
+        <div class="qr-receipt-grid">
+          <div><span>REFERENCIA</span><strong>#{pagoQrBean.pago.referencia}</strong></div>
+          <div><span>ESTADO</span><strong class="qr-status-ok">#{pagoQrBean.pago.estado}</strong></div>
+          <div><span>COMERCIO</span><strong>#{pagoQrBean.pago.establecimientoNombre}</strong></div>
+          <div><span>FECHA</span><strong>#{pagoQrBean.pago.fecha}</strong></div>
+          <div><span>IMPORTE</span><strong>#{pagoQrBean.pago.moneda} $
+            <h:outputText value="#{pagoQrBean.pago.importe}">
+              <f:convertNumber minFractionDigits="2" maxFractionDigits="2"/>
+            </h:outputText>
+          </strong></div>
+          <div><span>CUENTA DE ORIGEN</span><strong>#{pagoQrBean.pago.cuentaOrigen}</strong></div>
+          <div><span>SALDO RESULTANTE</span><strong>$<h:outputText value="#{pagoQrBean.pago.saldoPosterior}"><f:convertNumber minFractionDigits="2" maxFractionDigits="2"/></h:outputText></strong></div>
+          <div><span>ID DEL PAGO</span><strong class="qr-id">#{pagoQrBean.pago.pagoId}</strong></div>
+        </div>
+
+        <div class="qr-receipt-actions">
+          <button type="button" class="ghost" onclick="window.print()">Imprimir comprobante</button>
+          <h:commandButton value="Nuevo pago" action="#{pagoQrBean.nuevoPago}" immediate="true"
+                           styleClass="primary" onclick="detenerCamara();"/>
+        </div>
+      </article>
+      </ui:fragment>
+    </h:form>
+  </main>
+
+  <script type="text/javascript">
+    var qrScanner = null;
+    var qrScanning = false;
+    var qrStarting = false;
+    var qrCancelado = false;
+    var qrDetectado = false;
+    var qrUltimoTexto = '';
+
+    function iniciarCamara() {
+      var estado = document.getElementById('qrCameraStatus');
+      var marcador = document.getElementById('qrCameraPlaceholder');
+      if (qrScanning || qrStarting) {
+        return;
+      }
+      if (typeof Html5Qrcode === 'undefined') {
+        if (estado) {
+          estado.textContent = 'No se cargó el lector QR. Recarga la página o usa la validación manual.';
+        }
+        return;
+      }
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        if (estado) {
+          estado.textContent = 'Este navegador no permite usar la cámara. Usa la validación manual.';
+        }
+        return;
+      }
+      qrCancelado = false;
+      qrStarting = true;
+      if (estado) {
+        estado.textContent = 'Solicitando permiso de cámara...';
+      }
+      if (!qrScanner) {
+        qrScanner = new Html5Qrcode('qrReader', {verbose: false});
+      }
+      qrScanner.start(
+        {facingMode: 'environment'},
+        {fps: 10, qrbox: calcularQrbox(), aspectRatio: 1.3333333},
+        function (texto) {
+          procesarLectura(texto);
+        },
+        function () {
+          // Errores de lectura por fotograma; la cámara sigue intentando.
+        }
+      ).then(function () {
+        qrStarting = false;
+        if (qrCancelado) {
+          qrCancelado = false;
+          qrScanning = true;
+          detenerCamara(true);
+          return;
+        }
+        qrScanning = true;
+        qrDetectado = false;
+        if (marcador) {
+          marcador.style.display = 'none';
+        }
+        if (estado) {
+          estado.textContent = 'Cámara activa. Apunta el QR al recuadro.';
+        }
+      }).catch(function (error) {
+        qrStarting = false;
+        qrScanning = false;
+        qrDetectado = false;
+        if (marcador) {
+          marcador.style.display = 'flex';
+        }
+        if (estado) {
+          var motivo = error &amp;&amp; error.name ? ' (' + error.name + ')' : '';
+          estado.textContent = 'No se pudo abrir la cámara' + motivo + '. Revisa permisos o usa la validación manual.';
+        }
+        limpiarLector();
+      });
+    }
+
+    function calcularQrbox() {
+      var contenedor = document.getElementById('qrReader');
+      var ancho = contenedor &amp;&amp; contenedor.clientWidth ? contenedor.clientWidth : 320;
+      var lado = Math.max(160, Math.min(280, Math.round(ancho * 0.7)));
+      return {width: lado, height: lado};
+    }
+
+    function procesarLectura(texto) {
+      if (!qrScanning || qrDetectado || texto === qrUltimoTexto) {
+        return;
+      }
+      qrDetectado = true;
+      qrUltimoTexto = texto;
+      var estado = document.getElementById('qrCameraStatus');
+      if (estado) {
+        estado.textContent = 'QR detectado. Validando...';
+      }
+      detenerCamara(true).then(function () {
+        enviarQrDetectado(texto);
+      }, function () {
+        enviarQrDetectado(texto);
+      });
+    }
+
+    function enviarQrDetectado(texto) {
+      var campo = document.getElementById('pagoQrForm:contenidoQr');
+      var boton = document.getElementById('pagoQrForm:validarQrBtn');
+      if (!campo || !boton) {
+        return;
+      }
+      campo.value = texto;
+      boton.click();
+    }
+
+    function detenerCamara(silencioso) {
+      var estado = document.getElementById('qrCameraStatus');
+      var marcador = document.getElementById('qrCameraPlaceholder');
+      if (qrStarting) {
+        qrCancelado = true;
+      }
+      var tarea = Promise.resolve();
+      if (qrScanner &amp;&amp; qrScanning) {
+        qrScanning = false;
+        tarea = qrScanner.stop().then(function () {
+          limpiarLector();
+        }).catch(function () {
+          limpiarLector();
+        });
+      }
+      return tarea.then(function () {
+        if (marcador) {
+          marcador.style.display = 'flex';
+        }
+        if (!silencioso &amp;&amp; estado) {
+          estado.textContent = 'Cámara detenida. Puedes volver a abrirla o usar el token manual.';
+        }
+      });
+    }
+
+    function limpiarLector() {
+      if (qrScanner) {
+        try {
+          qrScanner.clear();
+        } catch (error) {
+          // El lector ya estaba limpio.
+        }
+      }
+    }
+
+    window.addEventListener('pagehide', function () {
+      detenerCamara(true);
+    });
+  </script>
+</h:body>
+</html>

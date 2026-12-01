@@ -1,8 +1,11 @@
 package ec.edu.monster.modelos;
 
+import java.io.Serializable;
 import java.math.BigDecimal;
 
-public class CuentaVista {
+public class CuentaVista implements Serializable {
+
+    private static final long serialVersionUID = 1L;
 
     private final String id, numero, estado, sucursal;
     private final BigDecimal saldo;
