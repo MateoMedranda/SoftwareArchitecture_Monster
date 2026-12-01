@@ -64,6 +64,24 @@ public final class ClienteRestEureka {
         return new PerfilVista(s(u, "usuarioNombre") + " " + s(u, "usuarioApellido"), s(u, "usuarioUsuario"), s(u, "usuarioTelefono"));
     }
 
+    public QrPagoVista validarQr(String t, String contenido) throws Exception {
+        JsonObject x = obj(call("GET", "/qr/validar/" + path(contenido), t, null));
+        return new QrPagoVista(s(x, "qrToken"), s(x, "contenido"), s(x, "establecimientoNombre"),
+                s(x, "cuentaReceptoraEnmascarada"), s(x, "qrEstado"), s(x, "qrExpiraEn"));
+    }
+
+    public PagoQrVista pagarQr(String t, String qrToken, String cuentaOrigenId,
+            BigDecimal importe, String claveIdempotencia) throws Exception {
+        String body = "{\"token\":" + q(qrToken)
+                + ",\"cuentaOrigenId\":" + q(cuentaOrigenId)
+                + ",\"importe\":" + importe
+                + ",\"claveIdempotencia\":" + q(claveIdempotencia) + "}";
+        JsonObject x = obj(call("POST", "/qr/pagos", t, body));
+        return new PagoQrVista(s(x, "pagoId"), s(x, "pagoReferencia"), s(x, "establecimientoNombre"),
+                d(x, "pagoImporte"), s(x, "pagoMoneda"), s(x, "pagoEstado"), s(x, "pagoFechaPago"),
+                s(x, "cuentaOrigenNumero"), d(x, "saldoOrigenPosterior"));
+    }
+
     public List<MovimientoVista> movimientos(String t, String c) throws Exception {
         List<MovimientoVista> r = new ArrayList<>();
         for (JsonValue v : arr(call("GET", "/transacciones?cuentaId=" + path(c), t, null))) {

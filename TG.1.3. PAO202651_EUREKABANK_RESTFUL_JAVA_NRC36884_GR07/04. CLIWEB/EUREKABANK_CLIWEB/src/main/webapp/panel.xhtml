@@ -14,7 +14,7 @@
 <h:body>
   <header class="topbar">
     <a class="brand"><h:graphicImage library="img" name="logo.png" styleClass="brand-logo small"/><span>◆ EUREKABANK</span></a>
-    <nav><a href="#cuentas">Resumen</a><a href="#conversiones">Conversiones</a><a href="#historial">Movimientos</a><a href="#transferir">Transferir</a><h:panelGroup rendered="#{not sesionBean.cliente}"><a href="#operar">Operar</a><a href="#administrar">Cuentas</a></h:panelGroup><a href="#perfil">Perfil</a><a href="#{request.contextPath}/agencias">Agencias y rutas</a>
+    <nav><a href="#cuentas">Resumen</a><a href="#conversiones">Conversiones</a><a href="#historial">Movimientos</a><a href="#transferir">Transferir</a><a href="pago-qr.xhtml">Pago QR</a><h:panelGroup rendered="#{not sesionBean.cliente}"><a href="#operar">Operar</a><a href="#administrar">Cuentas</a></h:panelGroup><a href="#perfil">Perfil</a>
       <h:form styleClass="inline"><span>Hola, #{sesionBean.nombre}</span><h:commandButton value="Salir" action="#{sesionBean.salir}" styleClass="ghost"/></h:form>
     </nav>
   </header>
