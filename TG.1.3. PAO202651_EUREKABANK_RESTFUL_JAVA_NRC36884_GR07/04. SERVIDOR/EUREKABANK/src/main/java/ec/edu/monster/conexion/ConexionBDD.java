@@ -16,6 +16,7 @@ import java.security.KeyStore;
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.logging.Logger;
+import javax.sql.DataSource;
 
 /**
  * Gestiona la configuración de acceso a la base de datos MySQL.
@@ -237,6 +238,14 @@ public class ConexionBDD {
             throw new SQLException("El pool de conexiones no esta inicializado.");
         }
         return dataSource.getConnection();
+    }
+
+    /** Comparte el pool existente con Hibernate; el propietario sigue siendo este EJB. */
+    public DataSource getDataSource() {
+        if (dataSource == null || dataSource.isClosed()) {
+            throw new IllegalStateException("El pool de conexiones no esta disponible.");
+        }
+        return dataSource;
     }
 
     /** Cierra el pool cuando Payara detiene o redespliega la aplicación. */
