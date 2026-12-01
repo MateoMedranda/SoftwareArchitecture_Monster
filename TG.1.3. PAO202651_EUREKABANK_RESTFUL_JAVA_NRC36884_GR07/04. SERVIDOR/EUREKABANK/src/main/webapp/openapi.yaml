@@ -14,6 +14,7 @@ tags:
   - name: Cuentas
   - name: Transacciones
   - name: Asignaciones
+  - name: Pagos QR
 paths:
   /auth/login:
     post:
@@ -221,6 +222,72 @@ paths:
       security: [{bearerAuth: []}]
       parameters: [{name: nombreOUsuario, in: query, schema: {type: string}}]
       responses: {'200': {description: Cuentas, content: {application/json: {schema: {type: array, items: {$ref: '#/components/schemas/Cuenta'}}}}}}
+  /qr/establecimientos:
+    get:
+      tags: [Pagos QR]
+      summary: Lista establecimientos (ADMIN)
+      security: [{bearerAuth: []}]
+      responses: {'200': {description: Establecimientos, content: {application/json: {schema: {type: array, items: {$ref: '#/components/schemas/Establecimiento'}}}}}, '403': {$ref: '#/components/responses/Error'}}
+    post:
+      tags: [Pagos QR]
+      summary: Registra un establecimiento (ADMIN)
+      security: [{bearerAuth: []}]
+      requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/SolicitudRegistroEstablecimiento'}, example: {nombre: Supermercado Demo, ruc: '1799999999001', cuentaReceptoraId: '1000000004'}}}}
+      responses: {'200': {description: Establecimiento creado, content: {application/json: {schema: {$ref: '#/components/schemas/Establecimiento'}}}}, '400': {$ref: '#/components/responses/Error'}, '409': {$ref: '#/components/responses/Error'}}
+  /qr/establecimientos/{id}/codigos:
+    parameters: [{$ref: '#/components/parameters/Id'}]
+    get:
+      tags: [Pagos QR]
+      summary: Lista los codigos QR del establecimiento (ADMIN)
+      security: [{bearerAuth: []}]
+      responses: {'200': {description: Codigos QR, content: {application/json: {schema: {type: array, items: {$ref: '#/components/schemas/CodigoQR'}}}}}, '404': {$ref: '#/components/responses/Error'}}
+    post:
+      tags: [Pagos QR]
+      summary: Genera un codigo QR (ADMIN)
+      security: [{bearerAuth: []}]
+      parameters: [{name: diasVigencia, in: query, schema: {type: integer, minimum: 1, maximum: 3650}}]
+      responses: {'200': {description: Codigo QR generado, content: {application/json: {schema: {$ref: '#/components/schemas/CodigoQR'}}}}, '404': {$ref: '#/components/responses/Error'}}
+  /qr/imagen/{id}:
+    get:
+      tags: [Pagos QR]
+      summary: Devuelve la imagen PNG del QR (ADMIN)
+      security: [{bearerAuth: []}]
+      parameters: [{$ref: '#/components/parameters/Id'}]
+      responses: {'200': {description: Imagen PNG, content: {image/png: {schema: {type: string, format: binary}}}}, '404': {$ref: '#/components/responses/Error'}}
+  /qr/validar/{token}:
+    get:
+      tags: [Pagos QR]
+      summary: Valida un QR por token o por contenido EUREKABANK|PAY|token
+      security: [{bearerAuth: []}]
+      parameters: [{name: token, in: path, required: true, schema: {type: string}}]
+      responses: {'200': {description: Datos publicos del comercio, content: {application/json: {schema: {$ref: '#/components/schemas/CodigoQR'}}}}, '404': {$ref: '#/components/responses/Error'}, '410': {$ref: '#/components/responses/Error'}}
+  /qr/pagos:
+    get:
+      tags: [Pagos QR]
+      summary: Lista pagos del titular, o todos si es ADMIN
+      security: [{bearerAuth: []}]
+      parameters: [{name: establecimientoId, in: query, schema: {type: string}}]
+      responses: {'200': {description: Pagos, content: {application/json: {schema: {type: array, items: {$ref: '#/components/schemas/PagoQR'}}}}}}
+    post:
+      tags: [Pagos QR]
+      summary: Procesa un pago QR de forma atomica e idempotente
+      security: [{bearerAuth: []}]
+      requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/SolicitudPagoQR'}, example: {token: ba63ecb3-05b2-533a-93d5-eb886e577b22, cuentaOrigenId: '1000000001', importe: 10.50, claveIdempotencia: pago-demo-001}}}}
+      responses: {'200': {description: Pago confirmado, content: {application/json: {schema: {$ref: '#/components/schemas/PagoQR'}}}}, '400': {$ref: '#/components/responses/Error'}, '409': {$ref: '#/components/responses/Error'}}
+  /qr/pagos/{id}:
+    get:
+      tags: [Pagos QR]
+      summary: Consulta un pago del titular o ADMIN
+      security: [{bearerAuth: []}]
+      parameters: [{$ref: '#/components/parameters/Id'}]
+      responses: {'200': {description: Pago, content: {application/json: {schema: {$ref: '#/components/schemas/PagoQR'}}}}, '404': {$ref: '#/components/responses/Error'}}
+  /qr/pagos/{id}/anular:
+    post:
+      tags: [Pagos QR]
+      summary: Anula un pago confirmado y revierte los saldos (ADMIN)
+      security: [{bearerAuth: []}]
+      parameters: [{$ref: '#/components/parameters/Id'}]
+      responses: {'200': {description: Pago anulado, content: {application/json: {schema: {$ref: '#/components/schemas/PagoQR'}}}}, '404': {$ref: '#/components/responses/Error'}, '409': {$ref: '#/components/responses/Error'}}
 components:
   securitySchemes:
     bearerAuth: {type: http, scheme: bearer, bearerFormat: JWT}
@@ -248,4 +315,9 @@ components:
     Transferencia: {type: object, properties: {transferenciaId: {type: string}, cuentaOrigenId: {type: string}, cuentaDestinoId: {type: string}, monto: {type: number, format: decimal}, debito: {$ref: '#/components/schemas/Transaccion'}, credito: {$ref: '#/components/schemas/Transaccion'}, creadoEn: {type: string, format: date-time}}}
     PerfilBancario: {type: object, properties: {usuario: {$ref: '#/components/schemas/Usuario'}, cuentas: {type: array, items: {$ref: '#/components/schemas/Cuenta'}}}}
     Asignacion: {type: object, properties: {cuentaId: {type: string}, usuarioId: {type: string}}}
+    Establecimiento: {type: object, properties: {establecimientoId: {type: string}, establecimientoNombre: {type: string}, establecimientoRuc: {type: string}, establecimientoDireccion: {type: string, nullable: true}, establecimientoTelefono: {type: string, nullable: true}, establecimientoCorreo: {type: string, nullable: true}, cuentaReceptoraId: {type: string}, cuentaReceptoraNumero: {type: string}, establecimientoEstado: {type: string}, establecimientoCreadoEn: {type: string, format: date-time}}}
+    CodigoQR: {type: object, properties: {qrId: {type: string}, establecimientoId: {type: string}, establecimientoNombre: {type: string}, cuentaReceptoraEnmascarada: {type: string}, qrToken: {type: string}, qrEstado: {type: string}, qrCreadoEn: {type: string, format: date-time}, qrExpiraEn: {type: string, format: date-time, nullable: true}, contenido: {type: string}}}
+    PagoQR: {type: object, properties: {pagoId: {type: string}, pagoReferencia: {type: string}, usuarioId: {type: string}, cuentaOrigenId: {type: string}, cuentaOrigenNumero: {type: string}, establecimientoId: {type: string}, establecimientoNombre: {type: string}, qrId: {type: string}, pagoImporte: {type: number, format: decimal}, pagoMoneda: {type: string}, pagoEstado: {type: string}, pagoClaveIdempotencia: {type: string}, pagoFechaPago: {type: string, format: date-time, nullable: true}, pagoCreadoEn: {type: string, format: date-time}, saldoOrigenPosterior: {type: number, format: decimal}}}
+    SolicitudRegistroEstablecimiento: {type: object, required: [nombre, ruc, cuentaReceptoraId], properties: {nombre: {type: string, maxLength: 120}, ruc: {type: string, pattern: '^\d{10,20}$'}, direccion: {type: string, maxLength: 200}, telefono: {type: string, maxLength: 20}, correo: {type: string, maxLength: 120}, cuentaReceptoraId: {type: string}}}
+    SolicitudPagoQR: {type: object, required: [token, cuentaOrigenId, importe, claveIdempotencia], properties: {token: {type: string}, cuentaOrigenId: {type: string}, importe: {type: number, format: decimal, minimum: 0, exclusiveMinimum: true}, claveIdempotencia: {type: string, maxLength: 64}}}
     Error: {type: object, properties: {codigo: {type: string}, mensaje: {type: string}, detalle: {type: string, nullable: true}}}

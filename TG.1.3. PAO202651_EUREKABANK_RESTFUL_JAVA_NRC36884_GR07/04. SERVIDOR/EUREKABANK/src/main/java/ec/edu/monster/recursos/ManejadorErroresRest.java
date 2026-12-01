@@ -48,10 +48,19 @@ public class ManejadorErroresRest implements ExceptionMapper<Exception> {
         if (codigo.endsWith("NO_ENCONTRADA") || codigo.endsWith("NO_ENCONTRADO")) {
             return 404;
         }
+        if ("QR_EXPIRADO".equals(codigo)) {
+            return 410;
+        }
         if (codigo.startsWith("CAMPO_") || codigo.contains("INVALID")) {
             return 400;
         }
-        if (codigo.contains("INMUTABLE") || codigo.contains("YA_") || codigo.contains("NO_ADMITIDA")) {
+        if (codigo.contains("INMUTABLE") || codigo.contains("YA_")
+                || codigo.contains("NO_ADMITIDA") || codigo.contains("DUPLICAD")
+                || codigo.endsWith("_INACTIVA") || codigo.endsWith("_INACTIVO")
+                || "PAGO_DUPLICADO".equals(codigo)
+                || "PAGO_NO_ANULABLE".equals(codigo)
+                || "CUENTAS_IGUALES".equals(codigo)
+                || "SALDO_INSUFICIENTE".equals(codigo)) {
             return 409;
         }
         return 500;
