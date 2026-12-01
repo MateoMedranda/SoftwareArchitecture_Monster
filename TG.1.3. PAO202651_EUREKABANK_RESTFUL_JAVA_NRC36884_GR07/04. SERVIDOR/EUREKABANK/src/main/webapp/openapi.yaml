@@ -15,6 +15,7 @@ tags:
   - name: Transacciones
   - name: Asignaciones
   - name: Pagos QR
+  - name: Conversión
 paths:
   /auth/login:
     post:
@@ -42,6 +43,24 @@ paths:
       summary: Verifica el JWT actual
       security: [{bearerAuth: []}]
       responses: {'200': {description: Token válido, content: {application/json: {schema: {$ref: '#/components/schemas/RespuestaLogin'}}}}, '401': {$ref: '#/components/responses/Error'}}
+  /conversion:
+    post:
+      tags: [Conversión]
+      summary: Convierte un importe usando una tasa de referencia de Frankfurter
+      description: Requiere JWT. No modifica saldos ni registra movimientos. La tasa es de referencia; la fecha corresponde a Frankfurter.
+      security: [{bearerAuth: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/SolicitudConversion'}
+            example: {importe: 2500.00, origen: USD, destino: EUR}
+      responses:
+        '200': {description: Conversión calculada, content: {application/json: {schema: {$ref: '#/components/schemas/Conversion'}}}}
+        '400': {$ref: '#/components/responses/Error'}
+        '401': {$ref: '#/components/responses/Error'}
+        '502': {$ref: '#/components/responses/Error'}
+        '503': {$ref: '#/components/responses/Error'}
   /usuarios:
     get:
       tags: [Usuarios]
@@ -303,6 +322,8 @@ components:
     Error: {description: Error de negocio, content: {application/json: {schema: {$ref: '#/components/schemas/Error'}, example: {codigo: ACCESO_DENEGADO, mensaje: No tiene permisos para esta operación, detalle: token}}}}
   schemas:
     SolicitudLogin: {type: object, required: [usuario, contrasenia], properties: {usuario: {type: string}, contrasenia: {type: string, format: password}}}
+    SolicitudConversion: {type: object, required: [importe, origen, destino], properties: {importe: {type: number, minimum: 0}, origen: {type: string, pattern: '^[A-Za-z]{3}$', example: USD}, destino: {type: string, pattern: '^[A-Za-z]{3}$', example: EUR}}}
+    Conversion: {type: object, required: [importe, origen, destino, tasa, resultado, fecha], properties: {importe: {type: number}, origen: {type: string}, destino: {type: string}, tasa: {type: number}, resultado: {type: number}, fecha: {type: string, format: date}}}
     SolicitudMovimiento: {type: object, required: [tipo, cuentaId, monto], properties: {tipo: {type: string, enum: [INGRESO, RETIRO]}, cuentaId: {type: string}, monto: {type: number, format: decimal}}}
     SolicitudTransferencia: {type: object, required: [cuentaOrigenId, cuentaDestinoId, monto], properties: {cuentaOrigenId: {type: string}, cuentaDestinoId: {type: string}, monto: {type: number, format: decimal}}}
     SolicitudAsignacion: {type: object, required: [cuentaId, usuarioId], properties: {cuentaId: {type: string}, usuarioId: {type: string}}}

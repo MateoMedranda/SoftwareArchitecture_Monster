@@ -10,6 +10,7 @@ Base URL: `http://localhost:8080/EUREKABANK-RESTFUL/api`. Las respuestas son JSO
 - Disponibilidad y long polling: `/cuentas/{id}/disponibilidad`
 - Movimientos, transferencias y reversas: `/transacciones`
 - Asignaciones cuenta/usuario: `/asignaciones`
+- Conversión con Frankfurter: `POST /conversion`
 
 ## Pagos QR
 
@@ -85,6 +86,16 @@ La configuracion de Payara debe apuntar al puerto `3308`. Copie `EUREKABANK/.dev
 Si Payara se ejecuta en Docker y MySQL se publica en el host, use `MYSQL_HOST=host.docker.internal` y `MYSQL_PUERTO=3308`. Si Payara se ejecuta directamente en Windows, use `MYSQL_HOST=127.0.0.1`. Copie el archivo dentro del contenedor, por ejemplo en `/opt/payara/.development.env`, antes de desplegar el WAR.
 
 La guia de datos y consultas esta en [`../03. BDD/README.md`](../03.%20BDD/README.md).
+
+## Conversión con Frankfurter
+
+`POST /api/conversion` requiere `Authorization: Bearer <JWT>` y recibe JSON:
+
+```json
+{"importe": 2500.00, "origen": "USD", "destino": "EUR"}
+```
+
+La respuesta contiene `importe`, `origen`, `destino`, `tasa`, `resultado` y `fecha`. La tasa y su fecha se consultan a Frankfurter v2; no se persisten datos ni se modifican saldos.
 
 ## OpenAPI y Swagger UI
 

@@ -14,7 +14,7 @@
 <h:body>
   <header class="topbar">
     <a class="brand"><h:graphicImage library="img" name="logo.png" styleClass="brand-logo small"/><span>◆ EUREKABANK</span></a>
-    <nav><a href="#cuentas">Resumen</a><a href="#historial">Movimientos</a><a href="#transferir">Transferir</a><h:panelGroup rendered="#{not sesionBean.cliente}"><a href="#operar">Operar</a><a href="#administrar">Cuentas</a></h:panelGroup><a href="#perfil">Perfil</a>
+    <nav><a href="#cuentas">Resumen</a><a href="#conversiones">Conversiones</a><a href="#historial">Movimientos</a><a href="#transferir">Transferir</a><h:panelGroup rendered="#{not sesionBean.cliente}"><a href="#operar">Operar</a><a href="#administrar">Cuentas</a></h:panelGroup><a href="#perfil">Perfil</a>
       <h:form styleClass="inline"><span>Hola, #{sesionBean.nombre}</span><h:commandButton value="Salir" action="#{sesionBean.salir}" styleClass="ghost"/></h:form>
     </nav>
   </header>
@@ -28,11 +28,45 @@
           <article class="account-card" data-availability="#{c.disponibilidad}">
             <span>CUENTA #{c.estado}</span><div class="availability #{c.disponibilidad eq 'BLOQUEADA' ? 'blocked' : 'available'}">#{c.disponibilidad}</div>
             <div class="number-row"><h3 class="account-number masked" data-number="#{c.numero}">••••••#{c.numero.substring(c.numero.length()-4)}</h3><button type="button" class="icon-button" title="Mostrar número" onclick="toggleAccount(this)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.4-6 9.5-6 9.5 6 9.5 6-3.4 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.7"/></svg></button><button type="button" class="icon-button" title="Copiar número" onclick="copyAccount(this)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="11" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h2"/></svg></button></div>
-            <strong>$ <h:outputText value="#{c.saldo}"><f:convertNumber minFractionDigits="2" maxFractionDigits="2"/></h:outputText></strong><small>Sucursal #{c.sucursal}</small>
+            <strong>$ <h:outputText value="#{c.saldo}"><f:convertNumber minFractionDigits="2" maxFractionDigits="2"/></h:outputText></strong>
+            <h:form styleClass="quick-conversion">
+              <span class="quick-label">Ver saldo en</span>
+              <h:commandLink value="USD" styleClass="currency-chip" action="#{bancaBean.convertirRapido(c, 'USD')}"><f:ajax execute="@this" render="@form"/></h:commandLink>
+              <h:commandLink value="EUR" styleClass="currency-chip" action="#{bancaBean.convertirRapido(c, 'EUR')}"><f:ajax execute="@this" render="@form"/></h:commandLink>
+              <h:panelGroup rendered="#{bancaBean.cuentaConversionRapidaId eq c.id and not empty bancaBean.conversionRapida}" layout="block" styleClass="quick-result">
+                <b><h:outputText value="#{bancaBean.conversionRapida.resultado}"><f:convertNumber minFractionDigits="2" maxFractionDigits="2"/></h:outputText> #{bancaBean.conversionRapida.destino}</b>
+                <small>Tasa #{bancaBean.conversionRapida.tasa} · #{bancaBean.conversionRapida.fecha}</small>
+              </h:panelGroup>
+              <h:panelGroup rendered="#{not empty bancaBean.errorConversion and bancaBean.cuentaConversionRapidaId eq c.id}" layout="block" styleClass="quick-error">#{bancaBean.errorConversion}</h:panelGroup>
+            </h:form>
+            <small>Sucursal #{c.sucursal}</small>
           </article>
         </ui:repeat>
       </div>
     </section></h:panelGroup>
+    <section id="conversiones" class="surface conversion-card">
+      <p class="eyebrow">FRANKFURTER · TASAS DE REFERENCIA</p><h2>Conversiones</h2>
+      <p>Convierte el saldo de una cuenta, expresado en USD, a otra moneda.</p>
+      <h:form id="conversionForm" styleClass="conversion-form">
+        <div class="conversion-fields">
+          <div><label for="conversionAccount">Número de cuenta</label><h:selectOneMenu id="conversionAccount" value="#{bancaBean.cuentaConversionId}" styleClass="field" required="true">
+            <f:selectItem itemLabel="Selecciona una cuenta" itemValue="" noSelectionOption="true"/>
+            <f:selectItems value="#{bancaBean.cuentas}" var="cuentaConversion" itemValue="#{cuentaConversion.id}" itemLabel="#{cuentaConversion.numero}"/>
+          </h:selectOneMenu></div>
+          <div><label for="conversionCurrency">Moneda destino</label><h:selectOneMenu id="conversionCurrency" value="#{bancaBean.monedaDestino}" styleClass="field" required="true">
+            <f:selectItems value="#{bancaBean.monedasDestino}" var="moneda" itemValue="#{moneda}" itemLabel="#{moneda}"/>
+          </h:selectOneMenu></div>
+          <h:commandButton value="Convertir saldo" action="#{bancaBean.convertirSaldo}" styleClass="primary conversion-submit"><f:ajax execute="@form" render="conversionResult conversionError"/></h:commandButton>
+        </div>
+        <h:panelGroup id="conversionError" layout="block"><h:panelGroup rendered="#{not empty bancaBean.errorConversion}" layout="block" styleClass="alert error">#{bancaBean.errorConversion}</h:panelGroup></h:panelGroup>
+        <h:panelGroup id="conversionResult" layout="block"><h:panelGroup rendered="#{not empty bancaBean.conversion}" layout="block" styleClass="conversion-result">
+          <div class="conversion-amount original-amount"><small>SALDO ORIGINAL</small><strong><span class="amount-value"><h:outputText value="#{bancaBean.saldoConversionUsd}"><f:convertNumber minFractionDigits="2" maxFractionDigits="2"/></h:outputText></span><span class="amount-currency">USD</span></strong></div>
+          <div class="conversion-arrow" aria-hidden="true">→</div>
+          <div class="conversion-amount converted-amount"><small>VALOR CONVERTIDO</small><strong><span class="amount-value"><h:outputText value="#{bancaBean.conversion.resultado}"><f:convertNumber minFractionDigits="2" maxFractionDigits="2"/></h:outputText></span><span class="amount-currency">#{bancaBean.conversion.destino}</span></strong></div>
+          <div class="conversion-meta"><div><small>TASA DE INTERCAMBIO</small><strong>1 #{bancaBean.conversion.origen} = #{bancaBean.conversion.tasa} #{bancaBean.conversion.destino}</strong></div><div><small>FECHA DE LA TASA</small><strong>#{bancaBean.conversion.fecha}</strong></div></div>
+        </h:panelGroup></h:panelGroup>
+      </h:form>
+    </section>
     <h:panelGroup rendered="#{not sesionBean.cliente}" layout="block"><section id="administrar" class="admin-surface">
       <div><p class="eyebrow">ADMINISTRACIÓN</p><h2>Crear cuenta para un cliente</h2><p>Selecciona el titular. El sistema genera un número único, crea la cuenta activa con saldo inicial cero y la asigna automáticamente.</p></div>
       <h:form id="adminForm" styleClass="form-grid admin-form">

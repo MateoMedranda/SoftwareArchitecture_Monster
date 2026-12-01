@@ -22,10 +22,15 @@ public class BancaBean {
     private List<MovimientoVista> movimientos = List.of();
     private List<ClienteCuentaVista> clientes = List.of();
     private String cuentaId, origen, destino, tipo, transaccionId, clienteSeleccionado, mensaje;
+    private String cuentaConversionId, monedaDestino = "EUR", cuentaConversionRapidaId;
     private boolean mensajeExito;
     private BigDecimal monto;
+    private BigDecimal saldoConversionUsd;
     private CuentaVista cuentaCreada;
     private PerfilVista perfil;
+    private ConversionVista conversion;
+    private ConversionVista conversionRapida;
+    private String errorConversion;
 
     public void cargarCuentas() {
         try {
@@ -95,6 +100,64 @@ public class BancaBean {
         } catch (Exception e) {
             error(e);
         }
+    }
+
+    public void convertirSaldo() {
+        errorConversion = null;
+        conversion = null;
+        saldoConversionUsd = null;
+        CuentaVista cuenta = buscarCuenta(cuentaConversionId);
+        if (cuenta == null) {
+            errorConversion = "Selecciona una de tus cuentas.";
+            return;
+        }
+        if (monedaDestino == null || !getMonedasDestino().contains(monedaDestino)) {
+            errorConversion = "Selecciona una moneda válida.";
+            return;
+        }
+        try {
+            saldoConversionUsd = cuenta.getSaldo();
+            conversion = soap.convertir(sesion.getToken(), cuenta.getSaldo(), "USD", monedaDestino);
+        } catch (Exception e) {
+            saldoConversionUsd = null;
+            errorConversion = mensajeError(e);
+        }
+    }
+
+    public void convertirRapido(CuentaVista cuenta, String moneda) {
+        errorConversion = null;
+        conversionRapida = null;
+        if (cuenta == null || buscarCuenta(cuenta.getId()) == null
+                || !List.of("USD", "EUR").contains(moneda)) {
+            return;
+        }
+        cuentaConversionRapidaId = cuenta.getId();
+        try {
+            conversionRapida = soap.convertir(sesion.getToken(), cuenta.getSaldo(), "USD", moneda);
+        } catch (Exception e) {
+            errorConversion = mensajeError(e);
+        }
+    }
+
+    private CuentaVista buscarCuenta(String id) {
+        if (id == null) return null;
+        if (cuentas.isEmpty() && sesion.getActiva()) {
+            try {
+                cuentas = soap.cuentas(sesion.getToken());
+            } catch (Exception e) {
+                errorConversion = mensajeError(e);
+                return null;
+            }
+        }
+        return cuentas.stream().filter(c -> c.getId().equals(id)).findFirst().orElse(null);
+    }
+
+    private String mensajeError(Exception e) {
+        return e.getMessage() == null ? "No se pudo consultar la conversión." : e.getMessage().trim();
+    }
+
+    public List<String> getMonedasDestino() {
+        return List.of("EUR", "JPY", "GBP", "CNY", "CAD", "AUD", "CHF", "HKD", "SGD", "INR");
     }
 
     public void transferir() {
@@ -256,6 +319,16 @@ public class BancaBean {
     public BigDecimal getMonto() {
         return monto;
     }
+
+    public String getCuentaConversionId() { return cuentaConversionId; }
+    public void setCuentaConversionId(String v) { cuentaConversionId = v; }
+    public String getMonedaDestino() { return monedaDestino; }
+    public void setMonedaDestino(String v) { monedaDestino = v; }
+    public ConversionVista getConversion() { return conversion; }
+    public BigDecimal getSaldoConversionUsd() { return saldoConversionUsd; }
+    public ConversionVista getConversionRapida() { return conversionRapida; }
+    public String getCuentaConversionRapidaId() { return cuentaConversionRapidaId; }
+    public String getErrorConversion() { return errorConversion; }
 
     public void setMonto(BigDecimal v) {
         monto = v;
