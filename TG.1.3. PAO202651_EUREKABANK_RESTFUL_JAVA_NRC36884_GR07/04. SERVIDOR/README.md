@@ -11,6 +11,7 @@ Base URL: `http://localhost:8080/EUREKABANK-RESTFUL/api`. Las respuestas son JSO
 - Movimientos, transferencias y reversas: `/transacciones`
 - Asignaciones cuenta/usuario: `/asignaciones`
 - Conversión con Frankfurter: `POST /conversion`
+- Agencias y rutas: `GET /agencias` (catalogo publico de agencias activas).
 
 ## Pagos QR
 
@@ -45,18 +46,19 @@ El script inicia sesion como `MONSTER`, toma un establecimiento activo, crea un 
 
 MySQL se publica en `127.0.0.1:3308`, base `eurekabank_db`, usuario `MONSTER` y contrasena local `MONSTER9`. El contenedor es `eurekabank_rest_mysql`.
 
-El esquema local conserva las tablas del servidor Java (`ROL`, `SUCURSAL`, `USUARIO`, `CUENTA`, `PERTENECE`, `TOKEN`, `TRANSACCION`) y agrega las tablas QR `ESTABLECIMIENTO`, `CODIGO_QR` y `PAGO`. Son 10 tablas InnoDB con identificadores UUID.
+El esquema local conserva las diez tablas bancarias y QR del servidor Java y agrega `agencias` mediante `04-agencias.sql`. Son once tablas InnoDB: las diez originales usan UUID y `agencias` conserva el identificador numerico del taller. La extension es aditiva e idempotente.
 
 ```powershell
-# Regenerar desde cero (borra los datos locales del volumen)
-docker compose -f '.\docker-compose.yml' down -v
+# Iniciar la base integrada sin borrar los volumenes anteriores
 docker compose -f '.\docker-compose.yml' up -d --wait
 
 # Verificar estructura, datos y restricciones
 & '.\verificar-bdd.ps1'
 ```
 
-`verificar-bdd.ps1` delega en `verificar-taller.ps1` y ejecuta 20 comprobaciones. Los cambios monetarios de prueba se revierten con rollback.
+`verificar-bdd.ps1` delega en `verificar-taller.ps1` y ejecuta 21 comprobaciones. Los cambios monetarios de prueba se revierten con rollback.
+
+El volumen integrado se llama `eurekabank_rest_mysql_integrado_data`. Se conservan los volumenes anteriores, incluido `eurekabank_rest_mysql_taller_data` del esquema previo y MySQL 8.4; no se intenta abrirlos con MySQL 8.0. Los scripts de inicializacion bancaria se usan solo en un volumen nuevo. Para agregar agencias a una base bancaria existente, ejecutar exclusivamente `04-agencias.sql`, sin repetir `01-modelo.sql`.
 
 | Usuario | Contrasena | Rol |
 |---|---|---|
@@ -81,9 +83,11 @@ Datos QR de prueba:
 - Cuenta receptora del comercio: `1000000004`.
 - Pago confirmado de ejemplo: `DEMO-PAGO-0001` por USD 45.50.
 
-La configuracion de Payara debe apuntar al puerto `3308`. Copie `EUREKABANK/.development.env.example` a `EUREKABANK/.development.env` y ajuste `ENV_FILE` si el archivo queda fuera del directorio de trabajo del servidor.
+La configuracion de Payara debe apuntar al puerto `3308`. Use el archivo `.development.env.example` de la raiz como referencia para `04. SERVIDOR/.development.env` y configure `ENV_FILE` con su ruta. El WAR excluye `.development.env` para evitar que una configuracion empaquetada apunte a otro servidor o base de datos.
 
 Si Payara se ejecuta en Docker y MySQL se publica en el host, use `MYSQL_HOST=host.docker.internal` y `MYSQL_PUERTO=3308`. Si Payara se ejecuta directamente en Windows, use `MYSQL_HOST=127.0.0.1`. Copie el archivo dentro del contenedor, por ejemplo en `/opt/payara/.development.env`, antes de desplegar el WAR.
+
+En el entorno Docker verificado, la interfaz publica es `http://localhost:9080/EUREKABANK_CLIWEB_RESTFUL/login.xhtml`. El cliente dentro de ese mismo Payara consulta `http://127.0.0.1:8080/EUREKABANK-RESTFUL/api`; `9080` es el puerto publicado en Windows. Para un cliente desplegado en otra JVM, configurar `EUREKABANK_URL` como variable de entorno o propiedad JVM con la URL que esa JVM puede alcanzar. Se aceptan host, contexto y URL completa terminada en `/api` sin duplicar el contexto.
 
 La guia de datos y consultas esta en [`../03. BDD/README.md`](../03.%20BDD/README.md).
 

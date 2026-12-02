@@ -27,8 +27,9 @@ function Assert-Rejected([string]$Name, [string]$Sql, [int]$ErrorCode, [switch]$
     $script:Passed++; Write-Host "OK $Name (rechazo $ErrorCode)"
 }
 
-$expected = 'CODIGO_QR,CUENTA,ESTABLECIMIENTO,PAGO,PERTENECE,ROL,SUCURSAL,TOKEN,TRANSACCION,USUARIO'
-Assert-Sql 'Diez tablas del servidor y QR, todas InnoDB' "SELECT GROUP_CONCAT(TABLE_NAME ORDER BY TABLE_NAME) FROM information_schema.tables WHERE TABLE_SCHEMA=DATABASE() AND TABLE_TYPE='BASE TABLE' AND ENGINE='InnoDB';" $expected
+$expected = 'agencias,CODIGO_QR,CUENTA,ESTABLECIMIENTO,PAGO,PERTENECE,ROL,SUCURSAL,TOKEN,TRANSACCION,USUARIO'
+Assert-Sql 'Once tablas del servidor, QR y agencias, todas InnoDB' "SELECT GROUP_CONCAT(TABLE_NAME ORDER BY LOWER(TABLE_NAME)) FROM information_schema.tables WHERE TABLE_SCHEMA=DATABASE() AND TABLE_TYPE='BASE TABLE' AND ENGINE='InnoDB';" $expected
+Assert-Sql 'Agencias activas con coordenadas validas' "SELECT COUNT(*)>=5 FROM agencias WHERE estado='ACTIVA' AND latitud BETWEEN -90 AND 90 AND longitud BETWEEN -180 AND 180;"
 Assert-Sql 'Base eurekabank_db con utf8mb4' "SELECT DATABASE()='eurekabank_db' AND DEFAULT_COLLATION_NAME='utf8mb4_unicode_ci' FROM information_schema.schemata WHERE SCHEMA_NAME=DATABASE();"
 Assert-Sql 'Sin vistas, triggers, rutinas ni eventos' "SELECT (SELECT COUNT(*) FROM information_schema.tables WHERE TABLE_SCHEMA=DATABASE() AND TABLE_TYPE<>'BASE TABLE')=0 AND (SELECT COUNT(*) FROM information_schema.triggers WHERE TRIGGER_SCHEMA=DATABASE())=0 AND (SELECT COUNT(*) FROM information_schema.routines WHERE ROUTINE_SCHEMA=DATABASE())=0 AND (SELECT COUNT(*) FROM information_schema.events WHERE EVENT_SCHEMA=DATABASE())=0;"
 Assert-Sql 'Relaciones del servidor y QR' "SELECT COUNT(*)=12 FROM information_schema.key_column_usage WHERE TABLE_SCHEMA=DATABASE() AND REFERENCED_TABLE_NAME IS NOT NULL;"
@@ -52,4 +53,6 @@ Assert-Rejected 'Importe de pago no positivo' "UPDATE PAGO SET PAGO_IMPORTE=0 WH
 Assert-Rejected 'Idempotencia duplicada' "INSERT INTO PAGO SELECT '99999999-9999-4999-8999-999999999999','TEST-REF',USUARIO_ID,CUENTA_ORIGEN_ID,ESTABLECIMIENTO_ID,QR_ID,PAGO_IMPORTE,PAGO_MONEDA,PAGO_ESTADO,PAGO_CLAVE_IDEMPOTENCIA,PAGO_FECHA_PAGO,PAGO_CREADO_EN FROM PAGO WHERE PAGO_REFERENCIA='DEMO-PAGO-0001'" 1062
 Assert-Rejected 'Aplicacion sin permisos de ALTER' 'ALTER TABLE CUENTA ADD COLUMN test_no_permitido INT' 1142 -App
 
-Write-Host "$script:Passed verificaciones correctas. Esquema del servidor: 10 tablas con QR."
+Write-Host "$script:Passed verificaciones correctas. Esquema del servidor: 11 tablas con QR y agencias."
+# Los rechazos SQL esperados no deben dejar un codigo de salida de error.
+$global:LASTEXITCODE = 0

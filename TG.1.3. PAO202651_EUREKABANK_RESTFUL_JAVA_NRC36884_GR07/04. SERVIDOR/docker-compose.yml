@@ -21,8 +21,9 @@ services:
       - ./01-modelo.sql:/docker-entrypoint-initdb.d/01-modelo.sql:ro
       - ./02-datos.sql:/docker-entrypoint-initdb.d/02-datos.sql:ro
       - ./03-permisos.sql:/docker-entrypoint-initdb.d/03-permisos.sql:ro
+      - ./04-agencias.sql:/docker-entrypoint-initdb.d/04-agencias.sql:ro
     healthcheck:
-      test: ["CMD-SHELL", "MYSQL_PWD=\"$$MYSQL_ROOT_PASSWORD\" mysql -h127.0.0.1 -uroot -Nse \"SELECT COUNT(*)=10 FROM information_schema.tables WHERE table_schema='eurekabank_db' AND table_type='BASE TABLE'\" | grep -qx 1"]
+      test: ["CMD-SHELL", "MYSQL_PWD=\"$$MYSQL_ROOT_PASSWORD\" mysql -h127.0.0.1 -uroot -Nse \"SELECT COUNT(*)=11 FROM information_schema.tables WHERE table_schema='eurekabank_db' AND table_type='BASE TABLE' AND table_name IN ('ROL','SUCURSAL','USUARIO','CUENTA','PERTENECE','TOKEN','TRANSACCION','ESTABLECIMIENTO','CODIGO_QR','PAGO','agencias')\" | grep -qx 1"]
       interval: 5s
       timeout: 5s
       retries: 30
@@ -30,4 +31,5 @@ services:
     restart: unless-stopped
 volumes:
   mysql_data:
-    name: eurekabank_rest_mysql_taller_data
+    # El volumen anterior del taller usa MySQL 8.4 y otro esquema; se conserva.
+    name: eurekabank_rest_mysql_integrado_data

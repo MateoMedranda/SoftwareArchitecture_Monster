@@ -105,7 +105,9 @@ public final class ClienteRestEureka {
 
     private static String call(String m, String p, String token, String body) throws Exception {
         HttpURLConnection c = (HttpURLConnection) new URL(ConfiguracionRest.baseUrl() + p).openConnection();
+        try {
         c.setRequestMethod(m);
+        c.setInstanceFollowRedirects(false);
         c.setConnectTimeout(8000);
         c.setReadTimeout(30000);
         c.setRequestProperty("Accept", "application/json");
@@ -121,12 +123,20 @@ public final class ClienteRestEureka {
         }
         int code = c.getResponseCode();
         InputStream i = code >= 400 ? c.getErrorStream() : c.getInputStream();
-        String r = i == null ? "" : new String(i.readAllBytes(), StandardCharsets.UTF_8);
+        String r;
+        if (i == null) r = "";
+        else try (InputStream input = i) { r = new String(input.readAllBytes(), StandardCharsets.UTF_8); }
         if (code >= 400) {
-            JsonObject e = obj(r);
-            throw new IllegalStateException(s(e, "codigo") + ": " + s(e, "mensaje"));
+            String mensaje = "HTTP " + code + " al consultar el servidor. Verifica EUREKABANK_URL y el despliegue de EUREKABANK-RESTFUL.";
+            try {
+                JsonObject e = obj(r);
+                if (!s(e, "mensaje").isBlank()) mensaje = s(e, "codigo") + ": " + s(e, "mensaje");
+            } catch (JsonException | IllegalStateException ignored) { /* Payara puede devolver HTML en un 404/503. */ }
+            throw new IllegalStateException(mensaje);
         }
+        if (code >= 300) throw new IllegalStateException("El servidor redirigio la solicitud (HTTP " + code + "). Revisa EUREKABANK_URL.");
         return r;
+        } finally { c.disconnect(); }
     }
 
     private static JsonObject obj(String x) {
@@ -159,6 +169,6 @@ public final class ClienteRestEureka {
     }
 
     private static String q(String s) {
-        return "\"" + s.replace("\\", "\\\\").replace("\"", "\\\"") + "\"";
+        return Json.createValue(s == null ? "" : s).toString();
     }
 }
