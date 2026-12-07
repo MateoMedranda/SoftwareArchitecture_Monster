@@ -44,6 +44,8 @@ El script inicia sesion como `MONSTER`, toma un establecimiento activo, crea un 
 
 ## Base de datos local
 
+Configuraciones: `.env` proporciona las variables de Compose; `.development.env` configura el servidor ejecutado en Windows. Dentro de Payara Docker, usar un perfil externo con `MYSQL_HOST=host.docker.internal`, `MYSQL_PUERTO=3308` y `EUREKABANK_URL=http://127.0.0.1:8080/EUREKABANK-RESTFUL/api`, indicado mediante `ENV_FILE`. El perfil local de Windows usa `127.0.0.1` para MySQL y `9080` para acceder a la API publicada. `verificar-configuracion.ps1` comprueba claves, duplicados y consistencia sin imprimir contrasenas ni el secreto JWT.
+
 MySQL se publica en `127.0.0.1:3308`, base `eurekabank_db`, usuario `MONSTER` y contrasena local `MONSTER9`. El contenedor es `eurekabank_rest_mysql`.
 
 El esquema local conserva las diez tablas bancarias y QR del servidor Java y agrega `agencias` mediante `04-agencias.sql`. Son once tablas InnoDB: las diez originales usan UUID y `agencias` conserva el identificador numerico del taller. La extension es aditiva e idempotente.
