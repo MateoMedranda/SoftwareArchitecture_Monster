@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core">
+<f:metadata><f:viewAction action="#{comerciosBean.validarAcceso}"/><f:viewAction action="#{comerciosBean.cargar}" if="#{sesionBean.administrador}"/></f:metadata>
+<h:head><title>Comercios y QR · EurekaBank</title><h:outputStylesheet library="css" name="eureka.css"/></h:head>
+<h:body>
+  <header class="topbar"><b>EUREKABANK</b><nav><a href="panel.xhtml">Panel</a><a href="pago-qr.xhtml">Pagos e historial</a><a href="agencias">Agencias</a></nav></header>
+  <main class="shell"><h1>Comercios y códigos QR</h1><p class="alert">#{comerciosBean.mensaje}</p><h:messages/>
+    <section class="surface"><h2>Registrar comercio</h2><h:form id="registroComercio">
+      <label>Nombre</label><h:inputText value="#{comerciosBean.formulario['nombre']}" required="true" styleClass="field"/>
+      <label>RUC</label><h:inputText value="#{comerciosBean.formulario['ruc']}" required="true" styleClass="field"/>
+      <label>Dirección</label><h:inputText value="#{comerciosBean.formulario['direccion']}" styleClass="field"/>
+      <label>Teléfono</label><h:inputText value="#{comerciosBean.formulario['telefono']}" styleClass="field"/>
+      <label>Correo</label><h:inputText value="#{comerciosBean.formulario['correo']}" styleClass="field"/>
+      <label>Número o ID de la cuenta receptora</label><h:inputText value="#{comerciosBean.formulario['cuentaReceptoraId']}" required="true" styleClass="field"/>
+      <h:commandButton value="Registrar comercio" action="#{comerciosBean.registrar}" styleClass="primary"/>
+    </h:form></section>
+    <section class="surface"><h2>Códigos del comercio</h2><h:form id="codigosComercio">
+      <h:selectOneMenu value="#{comerciosBean.establecimientoId}" styleClass="field" required="true"><f:selectItem itemLabel="Selecciona un comercio" itemValue="" noSelectionOption="true"/><f:selectItems value="#{comerciosBean.comercios}" var="comercio" itemValue="#{comercio['establecimientoId']}" itemLabel="#{comercio['establecimientoNombre']}"/></h:selectOneMenu>
+      <h:commandButton value="Consultar códigos" action="#{comerciosBean.listarCodigos}" styleClass="ghost"/>
+      <h:commandButton value="Generar QR (30 días)" action="#{comerciosBean.generar}" styleClass="primary"/>
+      <h:dataTable value="#{comerciosBean.codigos}" var="codigo"><h:column><f:facet name="header">Estado</f:facet>#{codigo['qrEstado']}</h:column><h:column><f:facet name="header">Vigencia</f:facet>#{codigo['qrExpiraEn']}</h:column><h:column><h:commandButton value="Ver QR" action="#{comerciosBean.verCodigo(codigo['qrId'])}" styleClass="ghost"/></h:column></h:dataTable>
+    </h:form>
+    <h:panelGroup rendered="#{not empty comerciosBean.imagen}" layout="block"><h:graphicImage value="data:image/png;base64,#{comerciosBean.imagen}" alt="QR del comercio" style="max-width:320px;width:100%"/><p>#{comerciosBean.contenido}</p><button type="button" class="ghost" onclick="window.print()">Imprimir QR</button></h:panelGroup>
+    </section>
+  </main>
+</h:body></html>

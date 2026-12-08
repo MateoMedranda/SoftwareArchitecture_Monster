@@ -1,0 +1,15 @@
+services:
+  java-http:
+    image: nginx:stable-alpine
+    container_name: eurekabank_java_http
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${JAVA_HTTP_PORT:-9081}:8080"
+    volumes:
+      - ./nginx-java.conf:/etc/nginx/conf.d/default.conf:ro
+    networks:
+      - payara
+networks:
+  payara:
+    external: true
+    name: ${PAYARA_NETWORK:-arquitectura_network}
