@@ -1,0 +1,55 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core" xmlns:ui="jakarta.faces.facelets" xmlns:a="http://xmlns.jcp.org/jsf/passthrough" template="/WEB-INF/templates/app.xhtml">
+  <ui:param name="titulo" value="Mi perfil"/>
+  <ui:param name="pagina" value="perfil"/>
+  <ui:param name="descripcion" value="Consulta la información de tu usuario en EurekaBank."/>
+  <ui:param name="zona" value=""/>
+  <ui:param name="publico" value="false"/>
+  <ui:define name="metadata">
+    <f:metadata>
+      <f:viewAction action="#{sesionBean.validarAcceso}"/>
+      <f:viewAction action="#{bancaBean.cargarPerfil}" if="#{sesionBean.activa}"/>
+    </f:metadata>
+  </ui:define>
+  <ui:define name="head"/>
+  <ui:define name="content">
+    <div class="profile-layout">
+      <section class="surface profile-card">
+        <span class="profile-avatar">#{sesionBean.inicial}</span>
+        <p class="eyebrow">MI INFORMACIÓN</p>
+        <h2>#{bancaBean.perfil.nombre}</h2>
+        <span class="role-pill">#{sesionBean.rolVisible}</span>
+        <dl class="profile-details">
+          <div>
+            <dt>Usuario</dt>
+            <dd>@#{bancaBean.perfil.usuario}</dd>
+          </div>
+          <div>
+            <dt>Teléfono</dt>
+            <dd>#{empty bancaBean.perfil.telefono ? 'No registrado' : bancaBean.perfil.telefono}</dd>
+          </div>
+          <div>
+            <dt>Canal</dt>
+            <dd>Banca web RESTful</dd>
+          </div>
+        </dl>
+        <h:form>
+          <h:commandButton value="Actualizar mis datos" action="#{bancaBean.cargarPerfil}" styleClass="ghost">
+            <f:ajax execute="@this" render="@all"/>
+          </h:commandButton>
+        </h:form>
+      </section>
+      <aside class="profile-note">
+        <span>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="5" y="10" width="14" height="11" rx="3"/>
+            <path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/>
+          </svg>
+        </span>
+        <h2>Tu espacio personal</h2>
+        <p>Aquí puedes consultar la información asociada a tu usuario y el rol de tu sesión.</p>
+        <h:link outcome="/panel" styleClass="text-link">Volver al resumen →</h:link>
+      </aside>
+    </div>
+  </ui:define>
+  <ui:define name="scripts"/>
+</ui:composition>

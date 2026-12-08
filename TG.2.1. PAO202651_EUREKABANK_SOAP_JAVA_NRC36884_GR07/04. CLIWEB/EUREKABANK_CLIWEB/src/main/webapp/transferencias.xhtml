@@ -1,0 +1,98 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core" xmlns:ui="jakarta.faces.facelets" xmlns:a="http://xmlns.jcp.org/jsf/passthrough" template="/WEB-INF/templates/app.xhtml">
+  <ui:param name="titulo" value="Transferir dinero"/>
+  <ui:param name="pagina" value="transferencias"/>
+  <ui:param name="descripcion" value="De tu cuenta a otra cuenta de EurekaBank, en pocos pasos."/>
+  <ui:param name="zona" value=""/>
+  <ui:param name="publico" value="false"/>
+  <ui:define name="metadata">
+    <f:metadata>
+      <f:viewAction action="#{sesionBean.validarAcceso}"/>
+      <f:viewAction action="#{bancaBean.cargarCuentas}" if="#{sesionBean.activa}"/>
+    </f:metadata>
+  </ui:define>
+  <ui:define name="head"/>
+  <ui:define name="content">
+    <div class="operation-layout">
+      <section class="surface operation-card">
+        <div class="card-heading">
+          <span class="card-icon">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 7h16m-5-5 5 5-5 5M20 17H4m5-5-5 5 5 5"/>
+            </svg>
+          </span>
+          <div>
+            <h2>Nueva transferencia</h2>
+            <p>Elige de dónde sale el dinero y a quién lo envías.</p>
+          </div>
+        </div>
+        <h:form id="transferForm" styleClass="form-grid">
+          <div class="form-field">
+            <h:outputLabel for="origin" value="Tu cuenta de origen"/>
+            <h:selectOneMenu id="origin" value="#{bancaBean.origen}" styleClass="field" required="true" requiredMessage="Selecciona una cuenta." disabled="#{empty bancaBean.cuentasOrigen}">
+              <f:selectItem itemLabel="Selecciona una cuenta" itemValue="" noSelectionOption="true"/>
+              <f:selectItems value="#{bancaBean.cuentasOrigen}" var="cuenta" itemValue="#{cuenta.numero}" itemLabel="#{cuenta.etiqueta}" itemDisabled="#{cuenta.estado ne 'ACTIVA' or cuenta.disponibilidad eq 'BLOQUEADA'}"/>
+              <f:ajax execute="@this" render="accountDetails"/>
+            </h:selectOneMenu>
+            <h:message for="origin" styleClass="field-error"/>
+          </div>
+          <h:panelGroup id="accountDetails" layout="block">
+            <h:panelGroup rendered="#{not empty bancaBean.cuentaOrigenSeleccionada}" layout="block" styleClass="selected-account">
+              <span>Saldo de la cuenta seleccionada</span>
+              <strong>$ <h:outputText value="#{bancaBean.cuentaOrigenSeleccionada.saldo}">
+                  <f:convertNumber minFractionDigits="2" maxFractionDigits="2" locale="en_US"/>
+                </h:outputText>
+              </strong>
+            </h:panelGroup>
+          </h:panelGroup>
+          <h:panelGroup rendered="#{empty bancaBean.cuentasOrigen}" layout="block" styleClass="empty-inline">No tienes cuentas activas para transferir. Si acabas de abrir una cuenta, vuelve al resumen y actualiza.</h:panelGroup>
+          <div class="form-field">
+            <h:outputLabel for="destination" value="Número de cuenta de destino"/>
+            <h:inputText id="destination" value="#{bancaBean.destino}" required="true" requiredMessage="Ingresa la cuenta de destino." validatorMessage="La cuenta de destino debe tener 10 dígitos." styleClass="field" maxlength="10" a:inputmode="numeric" a:pattern="[0-9]{10}" a:placeholder="Ej. 0000100002">
+              <f:validateRegex pattern="[0-9]{10}"/>
+            </h:inputText>
+            <small>Escribe los 10 dígitos de la cuenta que recibirá el dinero.</small>
+            <h:message for="destination" styleClass="field-error"/>
+          </div>
+          <div class="form-field">
+            <h:outputLabel for="amount" value="Importe en dólares"/>
+            <div class="money-input">
+              <span>$</span>
+              <h:inputText id="amount" value="#{bancaBean.monto}" required="true" requiredMessage="Ingresa el importe." converterMessage="Ingresa un importe válido." styleClass="field" a:type="number" a:min="0.01" a:step="0.01" a:inputmode="decimal" a:placeholder="0.00"/>
+            </div>
+            <small>Ingresa un valor mayor a cero, con hasta dos decimales.</small>
+            <h:message for="amount" styleClass="field-error"/>
+          </div>
+          <h:commandButton value="Confirmar transferencia" action="#{bancaBean.transferir}" styleClass="primary submit-button" disabled="#{empty bancaBean.cuentasOrigen}">
+            <f:ajax execute="@form" render="@form :globalMessage :successModal"/>
+          </h:commandButton>
+        </h:form>
+      </section>
+      <aside class="operation-help">
+        <span class="help-icon">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="5" y="10" width="14" height="11" rx="3"/>
+            <path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/>
+          </svg>
+        </span>
+        <h2>Envía con tranquilidad</h2>
+        <p>Tu cuenta de origen se elige de tus cuentas disponibles. Solo necesitas escribir la cuenta de destino.</p>
+        <ol>
+          <li>
+            <span>1</span>
+            <div>Selecciona tu cuenta de origen.</div>
+          </li>
+          <li>
+            <span>2</span>
+            <div>Escribe la cuenta de destino y el importe.</div>
+          </li>
+          <li>
+            <span>3</span>
+            <div>Revisa los datos y confirma el envío.</div>
+          </li>
+        </ol>
+        <div class="help-note">Revisa los datos antes de confirmar tu operación.</div>
+      </aside>
+    </div>
+  </ui:define>
+  <ui:define name="scripts"/>
+</ui:composition>

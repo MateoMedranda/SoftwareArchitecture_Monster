@@ -1,26 +1,118 @@
-<!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core">
-<f:metadata><f:viewAction action="#{comerciosBean.validarAcceso}"/><f:viewAction action="#{comerciosBean.cargar}" if="#{sesionBean.administrador}"/></f:metadata>
-<h:head><title>Comercios y QR · EurekaBank</title><h:outputStylesheet library="css" name="eureka.css"/></h:head>
-<h:body>
-  <header class="topbar"><b>EUREKABANK</b><nav><a href="panel.xhtml">Panel</a><a href="pago-qr.xhtml">Pagos e historial</a><a href="agencias">Agencias</a></nav></header>
-  <main class="shell"><h1>Comercios y códigos QR</h1><p class="alert">#{comerciosBean.mensaje}</p><h:messages/>
-    <section class="surface"><h2>Registrar comercio</h2><h:form id="registroComercio">
-      <label>Nombre</label><h:inputText value="#{comerciosBean.formulario['nombre']}" required="true" styleClass="field"/>
-      <label>RUC</label><h:inputText value="#{comerciosBean.formulario['ruc']}" required="true" styleClass="field"/>
-      <label>Dirección</label><h:inputText value="#{comerciosBean.formulario['direccion']}" styleClass="field"/>
-      <label>Teléfono</label><h:inputText value="#{comerciosBean.formulario['telefono']}" styleClass="field"/>
-      <label>Correo</label><h:inputText value="#{comerciosBean.formulario['correo']}" styleClass="field"/>
-      <label>Número o ID de la cuenta receptora</label><h:inputText value="#{comerciosBean.formulario['cuentaReceptoraId']}" required="true" styleClass="field"/>
-      <h:commandButton value="Registrar comercio" action="#{comerciosBean.registrar}" styleClass="primary"/>
-    </h:form></section>
-    <section class="surface"><h2>Códigos del comercio</h2><h:form id="codigosComercio">
-      <h:selectOneMenu value="#{comerciosBean.establecimientoId}" styleClass="field" required="true"><f:selectItem itemLabel="Selecciona un comercio" itemValue="" noSelectionOption="true"/><f:selectItems value="#{comerciosBean.comercios}" var="comercio" itemValue="#{comercio['establecimientoId']}" itemLabel="#{comercio['establecimientoNombre']}"/></h:selectOneMenu>
-      <h:commandButton value="Consultar códigos" action="#{comerciosBean.listarCodigos}" styleClass="ghost"/>
-      <h:commandButton value="Generar QR (30 días)" action="#{comerciosBean.generar}" styleClass="primary"/>
-      <h:dataTable value="#{comerciosBean.codigos}" var="codigo"><h:column><f:facet name="header">Estado</f:facet>#{codigo['qrEstado']}</h:column><h:column><f:facet name="header">Vigencia</f:facet>#{codigo['qrExpiraEn']}</h:column><h:column><h:commandButton value="Ver QR" action="#{comerciosBean.verCodigo(codigo['qrId'])}" styleClass="ghost"/></h:column></h:dataTable>
-    </h:form>
-    <h:panelGroup rendered="#{not empty comerciosBean.imagen}" layout="block"><h:graphicImage value="data:image/png;base64,#{comerciosBean.imagen}" alt="QR del comercio" style="max-width:320px;width:100%"/><p>#{comerciosBean.contenido}</p><button type="button" class="ghost" onclick="window.print()">Imprimir QR</button></h:panelGroup>
-    </section>
-  </main>
-</h:body></html>
+<ui:composition xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core" xmlns:ui="jakarta.faces.facelets" xmlns:a="http://xmlns.jcp.org/jsf/passthrough" template="/WEB-INF/templates/app.xhtml">
+  <ui:param name="titulo" value="Comercios y códigos QR"/>
+  <ui:param name="pagina" value="comercios"/>
+  <ui:param name="descripcion" value="Administra establecimientos, sus cuentas receptoras y sus códigos QR."/>
+  <ui:param name="zona" value="admin"/>
+  <ui:param name="publico" value="false"/>
+  <ui:define name="metadata">
+    <f:metadata>
+      <f:viewAction action="#{sesionBean.validarAcceso}"/>
+      <f:viewAction action="#{sesionBean.validarAccesoAdministrador}"/>
+      <f:viewAction action="#{bancaBean.cargarCuentas}" if="#{sesionBean.activa}"/>
+      <f:viewAction action="#{comerciosBean.cargar}" if="#{sesionBean.administrador}"/>
+    </f:metadata>
+  </ui:define>
+  <ui:define name="head"/>
+  <ui:define name="content">
+    <h:panelGroup rendered="#{not empty comerciosBean.mensaje}" layout="block" styleClass="alert" a:role="status">#{comerciosBean.mensaje}</h:panelGroup>
+    <div class="commerce-grid">
+      <section class="surface">
+        <div class="card-heading">
+          <span class="card-icon">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="m3 9 2-6h14l2 6v3H3zM5 12v9h14v-9M9 21v-6h6v6"/>
+            </svg>
+          </span>
+          <div>
+            <h2>Registrar comercio</h2>
+            <p>Asocia una cuenta receptora a un establecimiento.</p>
+          </div>
+        </div>
+        <h:form id="registroComercio" styleClass="form-grid">
+          <div class="form-field">
+            <h:outputLabel for="nombre" value="Nombre del comercio"/>
+            <h:inputText id="nombre" value="#{comerciosBean.formulario['nombre']}" required="true" requiredMessage="Completa nombre del comercio." styleClass="field"/>
+            <h:message for="nombre" styleClass="field-error"/>
+          </div>
+          <div class="form-field">
+            <h:outputLabel for="ruc" value="RUC"/>
+            <h:inputText id="ruc" value="#{comerciosBean.formulario['ruc']}" required="true" requiredMessage="Completa ruc." styleClass="field"/>
+            <h:message for="ruc" styleClass="field-error"/>
+          </div>
+          <div class="form-field">
+            <h:outputLabel for="direccion" value="Dirección (opcional)"/>
+            <h:inputText id="direccion" value="#{comerciosBean.formulario['direccion']}" required="false" requiredMessage="Completa dirección." styleClass="field"/>
+            <h:message for="direccion" styleClass="field-error"/>
+          </div>
+          <div class="form-field">
+            <h:outputLabel for="telefono" value="Teléfono (opcional)"/>
+            <h:inputText id="telefono" value="#{comerciosBean.formulario['telefono']}" required="false" requiredMessage="Completa teléfono." styleClass="field"/>
+            <h:message for="telefono" styleClass="field-error"/>
+          </div>
+          <div class="form-field">
+            <h:outputLabel for="correo" value="Correo electrónico (opcional)"/>
+            <h:inputText id="correo" value="#{comerciosBean.formulario['correo']}" required="false" requiredMessage="Completa correo electrónico." styleClass="field"/>
+            <h:message for="correo" styleClass="field-error"/>
+          </div>
+          <div class="form-field">
+            <h:outputLabel for="receiver" value="Cuenta receptora"/>
+            <h:selectOneMenu id="receiver" value="#{comerciosBean.formulario['cuentaReceptoraId']}" required="true" requiredMessage="Selecciona una cuenta receptora." styleClass="field">
+              <f:selectItem itemLabel="Selecciona una cuenta" itemValue="" noSelectionOption="true"/>
+              <f:selectItems value="#{bancaBean.cuentas}" var="cuenta" itemValue="#{cuenta.id}" itemLabel="#{cuenta.etiqueta}" itemDisabled="#{cuenta.estado ne 'ACTIVA'}"/>
+            </h:selectOneMenu>
+          </div>
+          <h:commandButton value="Registrar comercio" action="#{comerciosBean.registrar}" styleClass="primary"/>
+        </h:form>
+      </section>
+      <div class="commerce-codes">
+        <section class="surface">
+          <div class="card-heading">
+            <span class="card-icon">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M3 3h6v6H3zm12 0h6v6h-6zM3 15h6v6H3zm12 0h3v3h-3zm3 3h3v3h-3zM12 3v6m0 3h3m6 0v3M3 12h6m3 3v6"/>
+              </svg>
+            </span>
+            <div>
+              <h2>Códigos del comercio</h2>
+              <p>Genera un QR o consulta los que ya existen.</p>
+            </div>
+          </div>
+          <h:form id="codigosComercio" styleClass="form-grid">
+            <div class="form-field">
+              <h:outputLabel for="merchant" value="Comercio"/>
+              <h:selectOneMenu id="merchant" value="#{comerciosBean.establecimientoId}" styleClass="field" required="true" requiredMessage="Selecciona un comercio.">
+                <f:selectItem itemLabel="Selecciona un comercio" itemValue="" noSelectionOption="true"/>
+                <f:selectItems value="#{comerciosBean.comercios}" var="comercio" itemValue="#{comercio['establecimientoId']}" itemLabel="#{comercio['establecimientoNombre']}"/>
+              </h:selectOneMenu>
+            </div>
+            <div class="button-row">
+              <h:commandButton value="Consultar códigos" action="#{comerciosBean.listarCodigos}" styleClass="ghost"/>
+              <h:commandButton value="Generar QR (30 días)" action="#{comerciosBean.generar}" styleClass="primary"/>
+            </div>
+            <div class="table-wrap">
+              <h:dataTable value="#{comerciosBean.codigos}" var="codigo">
+                <h:column>
+                  <f:facet name="header">Estado</f:facet>#{codigo['qrEstado']}</h:column>
+                <h:column>
+                  <f:facet name="header">Vigencia</f:facet>#{codigo['qrExpiraEn']}</h:column>
+                <h:column>
+                  <f:facet name="header">Imagen</f:facet>
+                  <h:commandButton value="Ver QR" action="#{comerciosBean.verCodigo(codigo['qrId'])}" styleClass="ghost"/>
+                </h:column>
+              </h:dataTable>
+            </div>
+            <h:panelGroup rendered="#{empty comerciosBean.codigos}" layout="block" styleClass="muted">Selecciona un comercio para consultar sus códigos QR.</h:panelGroup>
+          </h:form>
+        </section>
+        <h:panelGroup rendered="#{not empty comerciosBean.imagen}" layout="block" styleClass="surface merchant-qr-preview">
+          <p class="eyebrow">LISTO PARA COBRAR</p>
+          <h2>QR del comercio</h2>
+          <h:graphicImage value="data:image/png;base64,#{comerciosBean.imagen}" alt="QR del comercio"/>
+          <p>#{comerciosBean.contenido}</p>
+          <button type="button" class="ghost" onclick="window.print()">Imprimir QR</button>
+        </h:panelGroup>
+      </div>
+    </div>
+  </ui:define>
+  <ui:define name="scripts"/>
+</ui:composition>

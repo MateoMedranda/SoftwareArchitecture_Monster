@@ -1,0 +1,69 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core" xmlns:ui="jakarta.faces.facelets" xmlns:a="http://xmlns.jcp.org/jsf/passthrough" template="/WEB-INF/templates/app.xhtml">
+  <ui:param name="titulo" value="Reversas"/>
+  <ui:param name="pagina" value="reversas"/>
+  <ui:param name="descripcion" value="Corrige un movimiento con una operación compensatoria."/>
+  <ui:param name="zona" value="caja"/>
+  <ui:param name="publico" value="false"/>
+  <ui:define name="metadata">
+    <f:metadata>
+      <f:viewAction action="#{sesionBean.validarAcceso}"/>
+      <f:viewAction action="#{sesionBean.validarAccesoCaja}"/>
+      <f:viewAction action="#{bancaBean.cargarCuentas}" if="#{sesionBean.activa}"/>
+    </f:metadata>
+  </ui:define>
+  <ui:define name="head"/>
+  <ui:define name="content">
+    <div class="operation-layout">
+      <section class="surface operation-card">
+        <div class="card-heading">
+          <span class="card-icon">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 4v6h6M4 10a8 8 0 1 1 0 7"/>
+            </svg>
+          </span>
+          <div>
+            <h2>Reversar un movimiento</h2>
+            <p>Corrige un depósito o retiro registrado.</p>
+          </div>
+        </div>
+        <h:form id="reverseForm" styleClass="form-grid">
+          <div class="form-field">
+            <h:outputLabel for="transaction" value="ID de la transacción original"/>
+            <h:inputText id="transaction" value="#{bancaBean.transaccionId}" required="true" requiredMessage="Ingresa el ID del movimiento." styleClass="field" a:placeholder="Copia el ID desde Movimientos"/>
+            <small>Solo se pueden reversar depósitos y retiros simples.</small>
+          </div>
+          <h:commandButton value="Confirmar reversa" action="#{bancaBean.reversar}" styleClass="danger" onclick="return confirm('¿Confirmas la reversa del movimiento indicado?');">
+            <f:ajax execute="@form" render="@form :globalMessage :successModal"/>
+          </h:commandButton>
+          <h:link outcome="/movimientos" styleClass="text-link">Ir a movimientos →</h:link>
+        </h:form>
+      </section>
+      <aside class="operation-help">
+        <span class="help-icon">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="5" y="10" width="14" height="11" rx="3"/>
+            <path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/>
+          </svg>
+        </span>
+        <h2>Historial que se conserva</h2>
+        <p>La reversa registra un movimiento compensatorio y mantiene el original para que puedas consultar lo ocurrido.</p>
+        <ol>
+          <li>
+            <span>1</span>
+            <div>Busca el movimiento en la sección Movimientos.</div>
+          </li>
+          <li>
+            <span>2</span>
+            <div>Copia su ID y pégalo en este formulario.</div>
+          </li>
+          <li>
+            <span>3</span>
+            <div>Revisa el identificador y confirma.</div>
+          </li>
+        </ol>
+        <div class="help-note">Revisa los datos antes de confirmar tu operación.</div>
+      </aside>
+    </div>
+  </ui:define>
+  <ui:define name="scripts"/>
+</ui:composition>

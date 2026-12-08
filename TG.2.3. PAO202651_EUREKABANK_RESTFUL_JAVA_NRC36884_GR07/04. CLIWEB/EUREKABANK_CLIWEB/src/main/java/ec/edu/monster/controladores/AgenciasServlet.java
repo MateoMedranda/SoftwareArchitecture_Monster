@@ -30,7 +30,7 @@ public class AgenciasServlet extends HttpServlet {
         response.setCharacterEncoding(StandardCharsets.UTF_8.name());
         response.setHeader("X-Content-Type-Options", "nosniff");
         if (!"/agencias/datos".equals(request.getServletPath())) {
-            request.getRequestDispatcher("/WEB-INF/agencias.jsp").forward(request, response);
+            request.getRequestDispatcher("/agencias.xhtml").forward(request, response);
             return;
         }
         response.setContentType("application/json");

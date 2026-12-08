@@ -1,0 +1,82 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core" xmlns:ui="jakarta.faces.facelets" xmlns:a="http://xmlns.jcp.org/jsf/passthrough" template="/WEB-INF/templates/app.xhtml">
+  <ui:param name="titulo" value="Conversión de monedas"/>
+  <ui:param name="pagina" value="conversiones"/>
+  <ui:param name="descripcion" value="Consulta el equivalente de tu saldo con una tasa de referencia."/>
+  <ui:param name="zona" value=""/>
+  <ui:param name="publico" value="false"/>
+  <ui:define name="metadata">
+    <f:metadata>
+      <f:viewAction action="#{sesionBean.validarAcceso}"/>
+      <f:viewAction action="#{bancaBean.cargarCuentas}" if="#{sesionBean.activa}"/>
+    </f:metadata>
+  </ui:define>
+  <ui:define name="head"/>
+  <ui:define name="content">
+    <section class="surface conversion-card">
+      <p class="eyebrow">FRANKFURTER · TASAS DE REFERENCIA</p>
+      <h2>Conversiones</h2>
+      <p>Consulta cuánto equivale tu saldo en otra moneda. Esta consulta no modifica tu dinero.</p>
+      <h:form id="conversionForm" styleClass="conversion-form">
+        <div class="conversion-fields">
+          <div>
+            <h:outputLabel for="conversionAccount" value="Tu cuenta"/>
+            <h:selectOneMenu id="conversionAccount" value="#{bancaBean.cuentaConversionId}" styleClass="field" required="true">
+              <f:selectItem itemLabel="Selecciona una cuenta" itemValue="" noSelectionOption="true"/>
+              <f:selectItems value="#{bancaBean.cuentasPropias}" var="cuentaConversion" itemValue="#{cuentaConversion.id}" itemLabel="#{cuentaConversion.etiqueta}"/>
+            </h:selectOneMenu>
+          </div>
+          <div>
+            <h:outputLabel for="conversionCurrency" value="Moneda destino"/>
+            <h:selectOneMenu id="conversionCurrency" value="#{bancaBean.monedaDestino}" styleClass="field" required="true">
+              <f:selectItems value="#{bancaBean.monedasDestino}" var="moneda" itemValue="#{moneda}" itemLabel="#{moneda}"/>
+            </h:selectOneMenu>
+          </div>
+          <h:commandButton value="Convertir saldo" action="#{bancaBean.convertirSaldo}" styleClass="primary conversion-submit">
+            <f:ajax execute="@form" render="@form :globalMessage"/>
+          </h:commandButton>
+        </div>
+        <h:panelGroup id="conversionError" layout="block">
+          <h:panelGroup rendered="#{not empty bancaBean.errorConversion}" layout="block" styleClass="alert error">#{bancaBean.errorConversion}</h:panelGroup>
+        </h:panelGroup>
+        <h:panelGroup id="conversionResult" layout="block">
+          <h:panelGroup rendered="#{not empty bancaBean.conversion}" layout="block" styleClass="conversion-result">
+            <div class="conversion-amount original-amount">
+              <small>SALDO ORIGINAL</small>
+              <strong>
+                <span class="amount-value">
+                  <h:outputText value="#{bancaBean.saldoConversionUsd}">
+                    <f:convertNumber minFractionDigits="2" maxFractionDigits="2"/>
+                  </h:outputText>
+                </span>
+                <span class="amount-currency">USD</span>
+              </strong>
+            </div>
+            <div class="conversion-arrow" aria-hidden="true">→</div>
+            <div class="conversion-amount converted-amount">
+              <small>VALOR CONVERTIDO</small>
+              <strong>
+                <span class="amount-value">
+                  <h:outputText value="#{bancaBean.conversion.resultado}">
+                    <f:convertNumber minFractionDigits="2" maxFractionDigits="2"/>
+                  </h:outputText>
+                </span>
+                <span class="amount-currency">#{bancaBean.conversion.destino}</span>
+              </strong>
+            </div>
+            <div class="conversion-meta">
+              <div>
+                <small>TASA DE INTERCAMBIO</small>
+                <strong>1 #{bancaBean.conversion.origen} = #{bancaBean.conversion.tasa} #{bancaBean.conversion.destino}</strong>
+              </div>
+              <div>
+                <small>FECHA DE LA TASA</small>
+                <strong>#{bancaBean.conversion.fecha}</strong>
+              </div>
+            </div>
+          </h:panelGroup>
+        </h:panelGroup>
+      </h:form>
+    </section>
+  </ui:define>
+  <ui:define name="scripts"/>
+</ui:composition>

@@ -89,4 +89,13 @@ public class SesionBean implements Serializable {
     private String limpiar(String x) {
         return x == null ? "No fue posible conectar con el servicio." : x.trim();
     }
+
+    public String validarAcceso() { return getActiva() ? null : "/login.xhtml?faces-redirect=true"; }
+    public String validarAccesoCaja() { return !getActiva() ? validarAcceso() : getOperador() ? null : "/panel.xhtml?faces-redirect=true"; }
+    public String validarAccesoAdministrador() { return !getActiva() ? validarAcceso() : getAdministrador() ? null : "/panel.xhtml?faces-redirect=true"; }
+    public boolean getOperador() { return getAdministrador() || "CAJERO".equalsIgnoreCase(rol); }
+    public String getPrimerNombre() { return nombre == null || nombre.isBlank() ? "Usuario" : nombre.trim().split("\\s+")[0]; }
+    public String getInicial() { return getPrimerNombre().substring(0, 1).toUpperCase(java.util.Locale.ROOT); }
+    public String getRolVisible() { return getAdministrador() ? "Administrador" : getOperador() ? "Cajero" : "Cliente"; }
+
 }

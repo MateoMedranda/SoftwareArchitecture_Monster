@@ -1,0 +1,99 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core" xmlns:ui="jakarta.faces.facelets" xmlns:a="http://xmlns.jcp.org/jsf/passthrough" template="/WEB-INF/templates/app.xhtml">
+  <ui:param name="titulo" value="Historial de pagos"/>
+  <ui:param name="pagina" value="historial-qr"/>
+  <ui:param name="descripcion" value="Revisa tus pagos QR, abre comprobantes y consulta su estado."/>
+  <ui:param name="zona" value=""/>
+  <ui:param name="publico" value="false"/>
+  <ui:define name="metadata">
+    <f:metadata>
+      <f:viewAction action="#{sesionBean.validarAcceso}"/>
+      <f:viewAction action="#{pagoQrBean.cargarHistorial}" if="#{sesionBean.activa}"/>
+    </f:metadata>
+  </ui:define>
+  <ui:define name="head">
+    <h:outputStylesheet library="css" name="pago-qr.css"/>
+  </ui:define>
+  <ui:define name="content">
+    <h:panelGroup rendered="#{not empty pagoQrBean.mensaje}" layout="block" styleClass="alert" a:role="status">#{pagoQrBean.mensaje}</h:panelGroup>
+    <section class="surface qr-pay-card">
+      <h2>Historial de pagos QR</h2>
+      <h:form id="historialQrForm">
+        <h:commandButton value="Consultar historial" action="#{pagoQrBean.cargarHistorial}" styleClass="ghost"/>
+        <div class="table-wrap">
+          <h:dataTable value="#{pagoQrBean.historial}" var="item" styleClass="table">
+            <h:column>
+              <f:facet name="header">Fecha</f:facet>#{item.fecha}</h:column>
+            <h:column>
+              <f:facet name="header">Comercio</f:facet>#{item.establecimientoNombre}</h:column>
+            <h:column>
+              <f:facet name="header">Importe</f:facet>#{item.moneda} #{item.importe}</h:column>
+            <h:column>
+              <f:facet name="header">Estado</f:facet>#{item.estado}</h:column>
+            <h:column>
+              <h:commandButton value="Ver comprobante" action="#{pagoQrBean.verComprobante(item.pagoId)}" styleClass="ghost"/>
+              <h:commandButton value="Anular" action="#{pagoQrBean.anular(item.pagoId)}" rendered="#{sesionBean.administrador and item.estado eq 'CONFIRMADO'}" styleClass="ghost" onclick="return confirm('¿Anular este pago y devolver el importe?');"/>
+            </h:column>
+          </h:dataTable>
+        </div>
+        <h:panelGroup rendered="#{empty pagoQrBean.historial}" layout="block" styleClass="empty-inline">No hay pagos QR registrados para tu consulta.</h:panelGroup>
+      </h:form>
+    </section>
+    <h:panelGroup rendered="#{not empty pagoQrBean.pago}" layout="block">
+      <article class="surface qr-receipt">
+        <div class="qr-receipt-head">
+          <span class="qr-receipt-check">✓</span>
+          <div>
+            <p class="eyebrow">PAGO COMPLETADO</p>
+            <h2>Comprobante de pago</h2>
+          </div>
+        </div>
+        <div class="qr-receipt-grid">
+          <div>
+            <span>REFERENCIA</span>
+            <strong>#{pagoQrBean.pago.referencia}</strong>
+          </div>
+          <div>
+            <span>ESTADO</span>
+            <strong class="qr-status-ok">#{pagoQrBean.pago.estado}</strong>
+          </div>
+          <div>
+            <span>COMERCIO</span>
+            <strong>#{pagoQrBean.pago.establecimientoNombre}</strong>
+          </div>
+          <div>
+            <span>FECHA</span>
+            <strong>#{pagoQrBean.pago.fecha}</strong>
+          </div>
+          <div>
+            <span>IMPORTE</span>
+            <strong>#{pagoQrBean.pago.moneda} $
+            <h:outputText value="#{pagoQrBean.pago.importe}">
+                <f:convertNumber minFractionDigits="2" maxFractionDigits="2"/>
+              </h:outputText>
+            </strong>
+          </div>
+          <div>
+            <span>CUENTA DE ORIGEN</span>
+            <strong>#{pagoQrBean.pago.cuentaOrigen}</strong>
+          </div>
+          <div>
+            <span>SALDO RESULTANTE</span>
+            <strong>$<h:outputText value="#{pagoQrBean.pago.saldoPosterior}">
+                <f:convertNumber minFractionDigits="2" maxFractionDigits="2"/>
+              </h:outputText>
+            </strong>
+          </div>
+          <div>
+            <span>ID DEL PAGO</span>
+            <strong class="qr-id">#{pagoQrBean.pago.pagoId}</strong>
+          </div>
+        </div>
+        <div class="qr-receipt-actions">
+          <button type="button" class="ghost" onclick="window.print()">Imprimir comprobante</button>
+          <h:link outcome="/pago-qr" styleClass="primary">Hacer un nuevo pago</h:link>
+        </div>
+      </article>
+    </h:panelGroup>
+  </ui:define>
+  <ui:define name="scripts"/>
+</ui:composition>

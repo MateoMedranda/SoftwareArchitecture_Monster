@@ -1,102 +1,211 @@
-<!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core"
-      xmlns:ui="jakarta.faces.facelets" xmlns:a="http://xmlns.jcp.org/jsf/passthrough">
-<f:metadata>
-  <f:viewAction action="#{bancaBean.cargarCuentas}" if="#{sesionBean.activa}"/>
-  <f:viewAction action="#{bancaBean.cargarClientes}" if="#{sesionBean.activa and not sesionBean.cliente}"/>
-</f:metadata>
-<h:head>
-  <style type="text/css">.transfer-grid{grid-template-columns:1fr 1fr;max-width:none}.movement-table{table-layout:fixed}.movement-table td{overflow:hidden;text-overflow:ellipsis}.movement-table th{position:relative}.column-resizer{position:absolute;top:0;right:-5px;width:10px;height:100%;cursor:col-resize;touch-action:none}.column-resizer:hover,.column-resizer:active{background:#16a7b8}</style>
-  <title>EUREKABANK · Panel</title>
-  <style type="text/css">.column-resizer{z-index:10;pointer-events:auto}.resizing-columns,.resizing-columns *{cursor:col-resize!important;user-select:none}</style>
-  <h:outputStylesheet library="css" name="eureka.css"/><style type="text/css">.icon-button svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.icon-button svg circle{fill:currentColor;stroke:none}.availability{display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:5px 9px;border-radius:20px;font-size:11px;font-weight:bold;letter-spacing:.5px}.availability:before{content:'';width:7px;height:7px;border-radius:50%;background:currentColor}.available{color:#087d55;background:#e6f8ef}.blocked{color:#b8394b;background:#fff0f2}.admin-surface{margin-top:26px;display:grid;grid-template-columns:1.3fr 1fr;gap:28px;background:linear-gradient(120deg,#fff,#ebfbfc);border:1px solid #cfe0ea;border-radius:16px;padding:22px;box-shadow:0 9px 24px #1844630d}.admin-surface h2{margin:0;color:#123a5a}.admin-surface p{color:#597083;line-height:1.6}.admin-form{margin-top:0;align-content:center}@media(max-width:760px){.admin-surface{display:block}.admin-form{margin-top:18px}}</style>
-</h:head>
-<h:body>
-  <header class="topbar">
-    <a class="brand"><h:graphicImage library="img" name="logo.png" styleClass="brand-logo small"/><span>◆ EUREKABANK</span></a>
-    <nav><a href="#cuentas">Resumen</a><a href="#conversiones">Conversiones</a><a href="#historial">Movimientos</a><a href="#transferir">Transferir</a><h:outputLink value="comercios.xhtml" rendered="#{sesionBean.administrador}">Comercios y QR</h:outputLink><a href="pago-qr.xhtml">Pago QR</a><h:panelGroup rendered="#{not sesionBean.cliente}"><a href="#operar">Operar</a><a href="#administrar">Cuentas</a></h:panelGroup><a href="#perfil">Perfil</a><a href="#{request.contextPath}/agencias">Agencias y rutas</a>
-      <h:form styleClass="inline"><span>Hola, #{sesionBean.nombre}</span><h:commandButton value="Salir" action="#{sesionBean.salir}" styleClass="ghost"/></h:form>
-    </nav>
-  </header>
-  <main class="shell">
-    <section class="hero"><div><p class="eyebrow">PANEL PRINCIPAL</p><h1>Gestión financiera<br/>con claridad.</h1><p>Consulta saldos, realiza operaciones y administra movimientos de forma segura.</p></div><div class="secure">✓<br/><b>Operaciones auditables</b><small>Todo cambio se valida y registra en el servidor.</small></div></section>
-    <h:panelGroup id="globalMessage" layout="block"><h:panelGroup rendered="#{not empty bancaBean.mensaje and not bancaBean.mensajeExito}" layout="block" styleClass="alert error">#{bancaBean.mensaje}</h:panelGroup></h:panelGroup>
-    <h:panelGroup id="accountsPanel" layout="block"><section id="cuentas">
-      <div class="section-title"><div><p class="eyebrow">PRODUCTOS</p><h2>Mis cuentas</h2></div><div class="inline"><select class="field" style="width:auto;padding:7px" onchange="filterAccounts(this.value)"><option value="TODAS">Todas</option><option value="DISPONIBLE">Disponibles</option><option value="BLOQUEADA">Bloqueadas</option></select><h:form><h:commandButton value="↻ Actualizar" action="#{bancaBean.cargarCuentas}" styleClass="ghost"/></h:form></div></div>
+<ui:composition xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core" xmlns:ui="jakarta.faces.facelets" xmlns:a="http://xmlns.jcp.org/jsf/passthrough" template="/WEB-INF/templates/app.xhtml">
+  <ui:param name="titulo" value="Resumen"/>
+  <ui:param name="pagina" value="resumen"/>
+  <ui:param name="descripcion" value="Todo lo que necesitas para gestionar tu dinero, sin complicaciones."/>
+  <ui:param name="zona" value=""/>
+  <ui:param name="publico" value="false"/>
+  <ui:define name="metadata">
+    <f:metadata>
+      <f:viewAction action="#{sesionBean.validarAcceso}"/>
+      <f:viewAction action="#{bancaBean.cargarCuentas}" if="#{sesionBean.activa}"/>
+    </f:metadata>
+  </ui:define>
+  <ui:define name="head"/>
+  <ui:define name="content">
+    <section class="welcome-card">
+      <div class="welcome-copy">
+        <span class="welcome-tag">
+          <i/> QUÉ BUENO TENERTE AQUÍ</span>
+        <h2>Hola, #{sesionBean.primerNombre}.<br/>Tu banca, a tu ritmo.</h2>
+        <p>Tus cuentas y operaciones en un solo lugar.<br/> Elige qué quieres hacer y nosotros te acompañamos.</p>
+        <div class="button-row">
+          <h:link outcome="/transferencias" styleClass="primary">Transferir dinero <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="m9 5 7 7-7 7"/>
+            </svg>
+          </h:link>
+          <h:link outcome="/pago-qr" styleClass="welcome-link">Pagar con QR <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M3 3h6v6H3zm12 0h6v6h-6zM3 15h6v6H3zm12 0h3v3h-3zm3 3h3v3h-3zM12 3v6m0 3h3m6 0v3M3 12h6m3 3v6"/>
+            </svg>
+          </h:link>
+        </div>
+      </div>
+      <div class="welcome-art">
+        <div class="art-orbit"/>
+        <h:graphicImage library="img" name="logo.png" alt="Monster te da la bienvenida a EurekaBank"/>
+      </div>
+    </section>
+    <section class="stats-grid" aria-label="Resumen de mis cuentas">
+      <article class="stat-card">
+        <span class="stat-icon">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M20 8H5a2 2 0 0 1 0-4h13v4m2 0v12H5a2 2 0 0 1-2-2V6"/>
+            <path d="M20 12h-5v4h5"/>
+          </svg>
+        </span>
+        <div>
+          <small>SALDO EN MIS CUENTAS</small>
+          <strong>$ <h:outputText value="#{bancaBean.saldoTotalPropio}">
+              <f:convertNumber minFractionDigits="2" maxFractionDigits="2" locale="en_US"/>
+            </h:outputText>
+          </strong>
+          <span>En dólares estadounidenses</span>
+        </div>
+      </article>
+      <article class="stat-card">
+        <span class="stat-icon blue">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="m3 10 9-7 9 7v10H3Z"/>
+            <path d="M9 20v-7h6v7"/>
+          </svg>
+        </span>
+        <div>
+          <small>MIS CUENTAS</small>
+          <strong>#{bancaBean.cuentasPropias.size()}</strong>
+          <span>Cuentas asignadas a tu usuario</span>
+        </div>
+      </article>
+      <h:link outcome="/agencias" styleClass="stat-card stat-link">
+        <span class="stat-icon violet">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3ZM9 3v15m6-12v15"/>
+          </svg>
+        </span>
+        <div>
+          <small>ESTAMOS CERCA</small>
+          <b>Encuentra tu agencia</b>
+          <span>Consulta horarios y cómo llegar →</span>
+        </div>
+      </h:link>
+    </section>
+    <h:panelGroup id="accountsPanel" layout="block">
+      <div class="section-title">
+        <div>
+          <p class="eyebrow">TU DINERO</p>
+          <h2>Mis cuentas</h2>
+        </div>
+        <h:form>
+          <h:commandButton value="Actualizar cuentas" action="#{bancaBean.cargarCuentas}" styleClass="ghost">
+            <f:ajax execute="@this" render=":accountsPanel :globalMessage"/>
+          </h:commandButton>
+        </h:form>
+      </div>
       <div class="cards">
-        <ui:repeat value="#{bancaBean.cuentas}" var="c">
-          <article class="account-card" data-availability="#{c.disponibilidad}">
-            <span>CUENTA #{c.estado}</span><div class="availability #{c.disponibilidad eq 'BLOQUEADA' ? 'blocked' : 'available'}">#{c.disponibilidad}</div>
-            <div class="number-row"><h3 class="account-number masked" data-number="#{c.numero}">••••••#{c.numero.substring(c.numero.length()-4)}</h3><button type="button" class="icon-button" title="Mostrar número" onclick="toggleAccount(this)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.4-6 9.5-6 9.5 6 9.5 6-3.4 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.7"/></svg></button><button type="button" class="icon-button" title="Copiar número" onclick="copyAccount(this)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="11" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h2"/></svg></button></div>
-            <strong>$ <h:outputText value="#{c.saldo}"><f:convertNumber minFractionDigits="2" maxFractionDigits="2"/></h:outputText></strong>
+        <ui:repeat value="#{bancaBean.cuentasPropias}" var="c">
+          <article class="account-card">
+            <div class="account-top">
+              <span>CUENTA EN DÓLARES</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M20 8H5a2 2 0 0 1 0-4h13v4m2 0v12H5a2 2 0 0 1-2-2V6"/>
+                <path d="M20 12h-5v4h5"/>
+              </svg>
+            </div>
+            <div class="number-row">
+              <h3 class="account-number masked" data-number="#{c.numero}">•••• •••• #{c.ultimosDigitos}</h3>
+              <button type="button" class="icon-button" title="Mostrar número de cuenta" aria-label="Mostrar número de cuenta" onclick="Eureka.toggleAccount(this)">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="12" cy="8" r="4"/>
+                  <path d="M4 21v-2a8 8 0 0 1 16 0v2"/>
+                </svg>
+              </button>
+              <button type="button" class="icon-button" title="Copiar número de cuenta" aria-label="Copiar número de cuenta" onclick="Eureka.copyAccount(this)">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="8" y="8" width="12" height="12" rx="2"/>
+                  <path d="M16 8V4H4v12h4"/>
+                </svg>
+              </button>
+            </div>
+            <small class="balance-label">Saldo actual</small>
+            <strong>$ <h:outputText value="#{c.saldo}">
+                <f:convertNumber minFractionDigits="2" maxFractionDigits="2" locale="en_US"/>
+              </h:outputText>
+            </strong>
+            <div class="account-bottom">
+              <span class="availability #{c.estado ne 'ACTIVA' ? 'inactive' : c.disponibilidad eq 'BLOQUEADA' ? 'blocked' : 'available'}">#{c.estado eq 'ACTIVA' ? c.disponibilidad : c.estado}</span>
+              <span>USD</span>
+            </div>
             <h:form styleClass="quick-conversion">
               <span class="quick-label">Ver saldo en</span>
-              <h:commandLink value="USD" styleClass="currency-chip" action="#{bancaBean.convertirRapido(c, 'USD')}"><f:ajax execute="@this" render="@form"/></h:commandLink>
-              <h:commandLink value="EUR" styleClass="currency-chip" action="#{bancaBean.convertirRapido(c, 'EUR')}"><f:ajax execute="@this" render="@form"/></h:commandLink>
+              <h:commandLink value="EUR" styleClass="currency-chip" action="#{bancaBean.convertirRapido(c, 'EUR')}">
+                <f:ajax execute="@this" render="@form"/>
+              </h:commandLink>
+              <h:commandLink value="USD" styleClass="currency-chip" action="#{bancaBean.convertirRapido(c, 'USD')}">
+                <f:ajax execute="@this" render="@form"/>
+              </h:commandLink>
               <h:panelGroup rendered="#{bancaBean.cuentaConversionRapidaId eq c.id and not empty bancaBean.conversionRapida}" layout="block" styleClass="quick-result">
-                <b><h:outputText value="#{bancaBean.conversionRapida.resultado}"><f:convertNumber minFractionDigits="2" maxFractionDigits="2"/></h:outputText> #{bancaBean.conversionRapida.destino}</b>
+                <b>
+                  <h:outputText value="#{bancaBean.conversionRapida.resultado}">
+                    <f:convertNumber minFractionDigits="2" maxFractionDigits="2" locale="en_US"/>
+                  </h:outputText> #{bancaBean.conversionRapida.destino}</b>
                 <small>Tasa #{bancaBean.conversionRapida.tasa} · #{bancaBean.conversionRapida.fecha}</small>
               </h:panelGroup>
               <h:panelGroup rendered="#{not empty bancaBean.errorConversion and bancaBean.cuentaConversionRapidaId eq c.id}" layout="block" styleClass="quick-error">#{bancaBean.errorConversion}</h:panelGroup>
             </h:form>
-            <small>Sucursal #{c.sucursal}</small>
           </article>
         </ui:repeat>
       </div>
-    </section></h:panelGroup>
-    <section id="conversiones" class="surface conversion-card">
-      <p class="eyebrow">FRANKFURTER · TASAS DE REFERENCIA</p><h2>Conversiones</h2>
-      <p>Convierte el saldo de una cuenta, expresado en USD, a otra moneda.</p>
-      <h:form id="conversionForm" styleClass="conversion-form">
-        <div class="conversion-fields">
-          <div><label for="conversionAccount">Número de cuenta</label><h:selectOneMenu id="conversionAccount" value="#{bancaBean.cuentaConversionId}" styleClass="field" required="true">
-            <f:selectItem itemLabel="Selecciona una cuenta" itemValue="" noSelectionOption="true"/>
-            <f:selectItems value="#{bancaBean.cuentas}" var="cuentaConversion" itemValue="#{cuentaConversion.id}" itemLabel="#{cuentaConversion.numero}"/>
-          </h:selectOneMenu></div>
-          <div><label for="conversionCurrency">Moneda destino</label><h:selectOneMenu id="conversionCurrency" value="#{bancaBean.monedaDestino}" styleClass="field" required="true">
-            <f:selectItems value="#{bancaBean.monedasDestino}" var="moneda" itemValue="#{moneda}" itemLabel="#{moneda}"/>
-          </h:selectOneMenu></div>
-          <h:commandButton value="Convertir saldo" action="#{bancaBean.convertirSaldo}" styleClass="primary conversion-submit"><f:ajax execute="@form" render="conversionResult conversionError"/></h:commandButton>
-        </div>
-        <h:panelGroup id="conversionError" layout="block"><h:panelGroup rendered="#{not empty bancaBean.errorConversion}" layout="block" styleClass="alert error">#{bancaBean.errorConversion}</h:panelGroup></h:panelGroup>
-        <h:panelGroup id="conversionResult" layout="block"><h:panelGroup rendered="#{not empty bancaBean.conversion}" layout="block" styleClass="conversion-result">
-          <div class="conversion-amount original-amount"><small>SALDO ORIGINAL</small><strong><span class="amount-value"><h:outputText value="#{bancaBean.saldoConversionUsd}"><f:convertNumber minFractionDigits="2" maxFractionDigits="2"/></h:outputText></span><span class="amount-currency">USD</span></strong></div>
-          <div class="conversion-arrow" aria-hidden="true">→</div>
-          <div class="conversion-amount converted-amount"><small>VALOR CONVERTIDO</small><strong><span class="amount-value"><h:outputText value="#{bancaBean.conversion.resultado}"><f:convertNumber minFractionDigits="2" maxFractionDigits="2"/></h:outputText></span><span class="amount-currency">#{bancaBean.conversion.destino}</span></strong></div>
-          <div class="conversion-meta"><div><small>TASA DE INTERCAMBIO</small><strong>1 #{bancaBean.conversion.origen} = #{bancaBean.conversion.tasa} #{bancaBean.conversion.destino}</strong></div><div><small>FECHA DE LA TASA</small><strong>#{bancaBean.conversion.fecha}</strong></div></div>
-        </h:panelGroup></h:panelGroup>
-      </h:form>
+      <h:panelGroup rendered="#{empty bancaBean.cuentasPropias}" layout="block" styleClass="empty-state">
+        <span>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M20 8H5a2 2 0 0 1 0-4h13v4m2 0v12H5a2 2 0 0 1-2-2V6"/>
+            <path d="M20 12h-5v4h5"/>
+          </svg>
+        </span>
+        <h3>Aún no tienes cuentas asignadas</h3>
+        <p>Solicita la apertura de tu cuenta en una agencia de EurekaBank.</p>
+        <h:link outcome="/agencias" styleClass="ghost">Buscar una agencia</h:link>
+      </h:panelGroup>
+    </h:panelGroup>
+    <section class="quick-actions">
+      <div class="section-title">
+        <h2>¿Qué quieres hacer hoy?</h2>
+        <span class="muted">Sin complicaciones</span>
+      </div>
+      <div class="action-grid">
+        <h:link outcome="/transferencias" styleClass="action-card">
+          <span class="action-icon">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 7h16m-5-5 5 5-5 5M20 17H4m5-5-5 5 5 5"/>
+            </svg>
+          </span>
+          <div>
+            <b>Enviar dinero</b>
+            <small>De tu cuenta a otra cuenta</small>
+          </div>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="m9 5 7 7-7 7"/>
+          </svg>
+        </h:link>
+        <h:link outcome="/pago-qr" styleClass="action-card">
+          <span class="action-icon">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M3 3h6v6H3zm12 0h6v6h-6zM3 15h6v6H3zm12 0h3v3h-3zm3 3h3v3h-3zM12 3v6m0 3h3m6 0v3M3 12h6m3 3v6"/>
+            </svg>
+          </span>
+          <div>
+            <b>Pagar con QR</b>
+            <small>Escanea, revisa y confirma</small>
+          </div>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="m9 5 7 7-7 7"/>
+          </svg>
+        </h:link>
+        <h:link outcome="/movimientos" styleClass="action-card">
+          <span class="action-icon">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 4v5h5M4.4 8A8 8 0 1 1 4 15"/>
+              <path d="M12 7v5l3 2"/>
+            </svg>
+          </span>
+          <div>
+            <b>Ver movimientos</b>
+            <small>Consulta tu actividad</small>
+          </div>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="m9 5 7 7-7 7"/>
+          </svg>
+        </h:link>
+      </div>
     </section>
-    <h:panelGroup rendered="#{not sesionBean.cliente}" layout="block"><section id="administrar" class="admin-surface">
-      <div><p class="eyebrow">ADMINISTRACIÓN</p><h2>Crear cuenta para un cliente</h2><p>Selecciona el titular. El sistema genera un número único, crea la cuenta activa con saldo inicial cero y la asigna automáticamente.</p></div>
-      <h:form id="adminForm" styleClass="form-grid admin-form">
-        <h:commandButton value="Actualizar clientes" action="#{bancaBean.cargarClientes}" styleClass="ghost"><f:ajax execute="@this" render="@form :globalMessage"/></h:commandButton>
-        <h:selectOneMenu value="#{bancaBean.clienteSeleccionado}" styleClass="field" required="true" disabled="#{empty bancaBean.clientes}">
-          <f:selectItem itemLabel="Selecciona el cliente titular" itemValue="" noSelectionOption="true"/>
-          <f:selectItems value="#{bancaBean.clientes}" var="cliente" itemValue="#{cliente.id}" itemLabel="#{cliente.nombre} · @#{cliente.usuario}"/>
-        </h:selectOneMenu>
-        <h:commandButton value="Crear y asignar cuenta" action="#{bancaBean.crearCuenta}" styleClass="primary" disabled="#{empty bancaBean.clientes}"><f:ajax execute="@form" render="@form :accountsPanel :globalMessage :successModal"/></h:commandButton>
-      </h:form>
-    </section></h:panelGroup>
-    <section class="grid transfer-grid" style="grid-template-columns:1fr 1fr;max-width:none">
-      <article id="transferir" class="surface"><p class="eyebrow">TRANSFERENCIA</p><h2>Transferir dinero</h2><p>Utiliza los números de cuenta de 10 dígitos.</p><h:form styleClass="form-grid"><h:inputText value="#{bancaBean.origen}" required="true" styleClass="field" a:placeholder="Número de cuenta origen"/><h:inputText value="#{bancaBean.destino}" required="true" styleClass="field" a:placeholder="Número de cuenta destino"/><h:inputText value="#{bancaBean.monto}" required="true" styleClass="field" a:placeholder="Monto"/><h:commandButton value="Transferir" action="#{bancaBean.transferir}" styleClass="primary"><f:ajax execute="@form" render=":accountsPanel :globalMessage :successModal"/></h:commandButton></h:form></article>
-      <article id="perfil" class="surface"><p class="eyebrow">PERFIL BANCARIO</p><h2>Mi información</h2><h:form id="profileForm" styleClass="form-grid"><h:commandButton value="Consultar mi perfil" action="#{bancaBean.cargarPerfil}" styleClass="ghost"><f:ajax execute="@this" render="profilePanel :globalMessage"/></h:commandButton><h:panelGroup id="profilePanel" layout="block"><h:panelGroup rendered="#{not empty bancaBean.perfil}" layout="block" styleClass="profile-details"><p><b>#{bancaBean.perfil.nombre}</b><br/>@#{bancaBean.perfil.usuario}<br/>#{bancaBean.perfil.telefono}</p></h:panelGroup></h:panelGroup></h:form></article>
-    </section>
-    <h:panelGroup rendered="#{not sesionBean.cliente}" layout="block"><section id="operar" class="grid">
-      <article class="surface"><p class="eyebrow">OPERACIÓN DE CAJA</p><h2>Depósito o retiro</h2><p>Selecciona la operación que deseas registrar.</p><h:form styleClass="form-grid"><h:selectOneMenu value="#{bancaBean.tipo}" styleClass="field" required="true"><f:selectItem itemLabel="Selecciona una operación" itemValue=""/><f:selectItem itemLabel="Depósito" itemValue="INGRESO"/><f:selectItem itemLabel="Retiro" itemValue="RETIRO"/></h:selectOneMenu><h:inputText value="#{bancaBean.cuentaId}" required="true" styleClass="field" a:placeholder="Número de cuenta"/><h:inputText value="#{bancaBean.monto}" required="true" styleClass="field" a:placeholder="Monto"/><h:commandButton value="Registrar operación" action="#{bancaBean.registrar}" styleClass="primary"><f:ajax execute="@form" render=":accountsPanel :globalMessage :successModal"/></h:commandButton></h:form></article>
-      <article class="surface"><p class="eyebrow">CORRECCIÓN AUDITABLE</p><h2>Reversar movimiento</h2><p>La reversa registra un movimiento compensatorio; no elimina el original.</p><h:form styleClass="form-grid"><h:inputText value="#{bancaBean.transaccionId}" required="true" styleClass="field" a:placeholder="ID de transacción"/><h:commandButton value="Reversar movimiento" action="#{bancaBean.reversar}" styleClass="danger"><f:ajax execute="@form" render=":accountsPanel :globalMessage :successModal"/></h:commandButton></h:form></article>
-    </section></h:panelGroup>
-    <article id="historial" class="surface history-card"><p class="eyebrow">CONSULTA</p><h2>Movimientos</h2><h:form id="historyForm" styleClass="form-grid"><div class="history-query"><h:inputText value="#{bancaBean.cuentaId}" styleClass="field" a:placeholder="Número de cuenta"/><h:commandButton value="Consultar historial" action="#{bancaBean.consultarMovimientos}" styleClass="ghost"><f:ajax execute="@form" render="historyPanel :globalMessage"/></h:commandButton></div><h:panelGroup id="historyPanel" layout="block"><div class="table-wrap"><table class="movement-table"><colgroup><col style="width:24%"/><col style="width:20%"/><col style="width:10%"/><col style="width:16%"/><col style="width:30%"/></colgroup><thead><tr><th>ID de transacción<span class="column-resizer" aria-label="Redimensionar columna"></span></th><th>Tipo<span class="column-resizer" aria-label="Redimensionar columna"></span></th><th>Monto<span class="column-resizer" aria-label="Redimensionar columna"></span></th><th>Fecha<span class="column-resizer" aria-label="Redimensionar columna"></span></th><th>Registrado por</th></tr></thead><tbody><ui:repeat value="#{bancaBean.movimientos}" var="m"><tr><td class="transaction-id" title="#{m.id}">#{m.id}</td><td title="#{m.tipo}">#{m.tipo}</td><td>$ <h:outputText value="#{m.monto}"><f:convertNumber minFractionDigits="2" maxFractionDigits="2"/></h:outputText></td><td>#{m.fecha}</td><td title="#{m.responsable}">#{m.responsable}</td></tr></ui:repeat><ui:fragment rendered="#{empty bancaBean.movimientos}"><tr><td colspan="5" class="empty-table">Consulta una cuenta para ver sus movimientos.</td></tr></ui:fragment></tbody></table></div></h:panelGroup></h:form></article>
-  </main>
-  <h:panelGroup id="successModal" layout="block" styleClass="modal-backdrop #{bancaBean.mensajeExito ? 'is-open' : ''}"><section class="success-modal" role="dialog" aria-modal="true" aria-labelledby="successTitle"><span class="success-mark">✓</span><p class="eyebrow">OPERACIÓN COMPLETADA</p><h2 id="successTitle">Todo salió bien</h2><p>#{bancaBean.mensajeExito ? bancaBean.mensaje : ''}</p><button type="button" class="primary" onclick="this.closest('.modal-backdrop').classList.remove('is-open')">Entendido</button></section></h:panelGroup>
-  <script type="text/javascript">
-    function toggleAccount(button){var number=button.parentElement.querySelector('.account-number');var value=number.dataset.number;var visible=number.classList.toggle('visible');number.textContent=visible?value:'••••••'+value.slice(-4);button.title=visible?'Ocultar número':'Mostrar número';}
-    function copyAccount(button){var value=button.parentElement.querySelector('.account-number').dataset.number;var old=button.innerHTML;navigator.clipboard.writeText(value).then(function(){button.textContent='✓';setTimeout(function(){button.innerHTML=old;},1200);});}
-    function filterAccounts(state){document.querySelectorAll('.account-card').forEach(function(card){card.style.display=state==='TODAS'||card.dataset.availability===state?'':'none';});}
-    function enableColumnResize(){document.querySelectorAll('.movement-table').forEach(function(table){if(table.dataset.resizable)return;table.dataset.resizable='true';var columns=table.querySelectorAll('col'),headers=table.querySelectorAll('th'),handles=table.querySelectorAll('.column-resizer');handles.forEach(function(handle,index){handle.addEventListener('mousedown',function(event){event.preventDefault();var width=table.getBoundingClientRect().width;table.style.width=width+'px';for(var i=0;i&lt;columns.length;i++){columns[i].style.width=headers[i].getBoundingClientRect().width+'px';}var start=event.clientX,leftWidth=headers[index].getBoundingClientRect().width,rightWidth=headers[index+1].getBoundingClientRect().width,total=leftWidth+rightWidth,minWidth=90;function move(e){var nextLeft=Math.max(minWidth,Math.min(total-minWidth,leftWidth+(e.clientX-start)));columns[index].style.width=nextLeft+'px';columns[index+1].style.width=(total-nextLeft)+'px';}function end(){document.removeEventListener('mousemove',move);document.removeEventListener('mouseup',end);document.body.classList.remove('resizing-columns');}document.body.classList.add('resizing-columns');document.addEventListener('mousemove',move);document.addEventListener('mouseup',end);});});});}
-    enableColumnResize();
-    if(window.jsf){jsf.ajax.addOnEvent(function(event){if(event.status==='success')enableColumnResize();});}
-  </script>
-</h:body>
-</html>
-
+  </ui:define>
+  <ui:define name="scripts"/>
+</ui:composition>

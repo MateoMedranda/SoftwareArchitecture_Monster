@@ -1,0 +1,76 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core" xmlns:ui="jakarta.faces.facelets" xmlns:a="http://xmlns.jcp.org/jsf/passthrough" template="/WEB-INF/templates/app.xhtml">
+  <ui:param name="titulo" value="Cuentas de clientes"/>
+  <ui:param name="pagina" value="cuentas"/>
+  <ui:param name="descripcion" value="Abre una cuenta y asígnala al cliente correspondiente."/>
+  <ui:param name="zona" value="caja"/>
+  <ui:param name="publico" value="false"/>
+  <ui:define name="metadata">
+    <f:metadata>
+      <f:viewAction action="#{sesionBean.validarAcceso}"/>
+      <f:viewAction action="#{sesionBean.validarAccesoCaja}"/>
+      <f:viewAction action="#{bancaBean.cargarClientes}" if="#{sesionBean.operador}"/>
+    </f:metadata>
+  </ui:define>
+  <ui:define name="head"/>
+  <ui:define name="content">
+    <div class="operation-layout">
+      <section class="surface operation-card">
+        <div class="card-heading">
+          <span class="card-icon">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M20 8H5a2 2 0 0 1 0-4h13v4m2 0v12H5a2 2 0 0 1-2-2V6"/>
+              <path d="M20 12h-5v4h5"/>
+            </svg>
+          </span>
+          <div>
+            <h2>Abrir una cuenta</h2>
+            <p>Selecciona el cliente que será titular.</p>
+          </div>
+        </div>
+        <h:form id="adminForm" styleClass="form-grid">
+          <div class="form-field">
+            <h:outputLabel for="client" value="Cliente titular"/>
+            <h:selectOneMenu id="client" value="#{bancaBean.clienteSeleccionado}" styleClass="field" required="true" requiredMessage="Selecciona un cliente." disabled="#{empty bancaBean.clientes}">
+              <f:selectItem itemLabel="Selecciona el cliente titular" itemValue="" noSelectionOption="true"/>
+              <f:selectItems value="#{bancaBean.clientes}" var="cliente" itemValue="#{cliente.id}" itemLabel="#{cliente.nombre} · @#{cliente.usuario}"/>
+            </h:selectOneMenu>
+            <h:message for="client" styleClass="field-error"/>
+          </div>
+          <h:panelGroup rendered="#{empty bancaBean.clientes}" layout="block" styleClass="empty-inline">No hay clientes disponibles para abrir una cuenta.</h:panelGroup>
+          <h:commandButton value="Crear y asignar cuenta" action="#{bancaBean.crearCuenta}" styleClass="primary" disabled="#{empty bancaBean.clientes}">
+            <f:ajax execute="@form" render="@form :globalMessage :successModal"/>
+          </h:commandButton>
+          <h:commandButton value="Actualizar clientes" action="#{bancaBean.cargarClientes}" styleClass="ghost" immediate="true">
+            <f:ajax execute="@this" render="@form :globalMessage"/>
+          </h:commandButton>
+        </h:form>
+      </section>
+      <aside class="operation-help">
+        <span class="help-icon">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="5" y="10" width="14" height="11" rx="3"/>
+            <path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/>
+          </svg>
+        </span>
+        <h2>Lista para empezar</h2>
+        <p>La nueva cuenta se crea activa, en dólares y con saldo inicial cero. El número de cuenta se genera automáticamente.</p>
+        <ol>
+          <li>
+            <span>1</span>
+            <div>Elige al cliente titular.</div>
+          </li>
+          <li>
+            <span>2</span>
+            <div>Confirma la apertura.</div>
+          </li>
+          <li>
+            <span>3</span>
+            <div>Consulta el número asignado en la confirmación.</div>
+          </li>
+        </ol>
+        <div class="help-note">Revisa los datos antes de confirmar tu operación.</div>
+      </aside>
+    </div>
+  </ui:define>
+  <ui:define name="scripts"/>
+</ui:composition>

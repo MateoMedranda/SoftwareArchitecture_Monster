@@ -1,0 +1,91 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core" xmlns:ui="jakarta.faces.facelets" xmlns:a="http://xmlns.jcp.org/jsf/passthrough" template="/WEB-INF/templates/app.xhtml">
+  <ui:param name="titulo" value="Depósitos"/>
+  <ui:param name="pagina" value="depositos"/>
+  <ui:param name="descripcion" value="Registra la operación escogiendo la cuenta, sin escribir su número."/>
+  <ui:param name="zona" value="caja"/>
+  <ui:param name="publico" value="false"/>
+  <ui:define name="metadata">
+    <f:metadata>
+      <f:viewAction action="#{sesionBean.validarAcceso}"/>
+      <f:viewAction action="#{sesionBean.validarAccesoCaja}"/>
+      <f:viewAction action="#{bancaBean.cargarCuentas}" if="#{sesionBean.activa}"/>
+    </f:metadata>
+  </ui:define>
+  <ui:define name="head"/>
+  <ui:define name="content">
+    <div class="operation-layout">
+      <section class="surface operation-card">
+        <div class="card-heading">
+          <span class="card-icon">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/>
+            </svg>
+          </span>
+          <div>
+            <h2>Nuevo depósito</h2>
+            <p>Selecciona la cuenta e ingresa el importe.</p>
+          </div>
+        </div>
+        <h:form id="operationForm" styleClass="form-grid">
+          <div class="form-field">
+            <h:outputLabel for="account" value="Cuenta a acreditar"/>
+            <h:selectOneMenu id="account" value="#{bancaBean.cuentaId}" styleClass="field" required="true" requiredMessage="Selecciona una cuenta." disabled="#{empty bancaBean.cuentas}">
+              <f:selectItem itemLabel="Selecciona una cuenta" itemValue="" noSelectionOption="true"/>
+              <f:selectItems value="#{bancaBean.cuentas}" var="cuenta" itemValue="#{cuenta.numero}" itemLabel="#{cuenta.etiqueta}" itemDisabled="#{cuenta.estado ne 'ACTIVA' or cuenta.disponibilidad eq 'BLOQUEADA'}"/>
+              <f:ajax execute="@this" render="accountDetails"/>
+            </h:selectOneMenu>
+            <h:message for="account" styleClass="field-error"/>
+          </div>
+          <h:panelGroup id="accountDetails" layout="block">
+            <h:panelGroup rendered="#{not empty bancaBean.cuentaOperacionSeleccionada}" layout="block" styleClass="selected-account">
+              <span>Saldo de la cuenta seleccionada</span>
+              <strong>$ <h:outputText value="#{bancaBean.cuentaOperacionSeleccionada.saldo}">
+                  <f:convertNumber minFractionDigits="2" maxFractionDigits="2" locale="en_US"/>
+                </h:outputText>
+              </strong>
+            </h:panelGroup>
+          </h:panelGroup>
+          <h:panelGroup rendered="#{empty bancaBean.cuentas}" layout="block" styleClass="empty-inline">No hay cuentas disponibles. Consulta la sección de cuentas de clientes.</h:panelGroup>
+          <div class="form-field">
+            <h:outputLabel for="amount" value="Importe en dólares"/>
+            <div class="money-input">
+              <span>$</span>
+              <h:inputText id="amount" value="#{bancaBean.monto}" required="true" requiredMessage="Ingresa el importe." converterMessage="Ingresa un importe válido." styleClass="field" a:type="number" a:min="0.01" a:step="0.01" a:inputmode="decimal" a:placeholder="0.00"/>
+            </div>
+            <small>Ingresa un valor mayor a cero, con hasta dos decimales.</small>
+            <h:message for="amount" styleClass="field-error"/>
+          </div>
+          <h:commandButton value="Registrar depósito" action="#{bancaBean.depositar}" styleClass="primary submit-button" disabled="#{empty bancaBean.cuentas}">
+            <f:ajax execute="@form" render="@form :globalMessage :successModal"/>
+          </h:commandButton>
+        </h:form>
+      </section>
+      <aside class="operation-help">
+        <span class="help-icon">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="5" y="10" width="14" height="11" rx="3"/>
+            <path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/>
+          </svg>
+        </span>
+        <h2>Operación de caja</h2>
+        <p>Las cuentas se cargan automáticamente. El selector muestra el número y el saldo para que identifiques la cuenta correcta.</p>
+        <ol>
+          <li>
+            <span>1</span>
+            <div>Selecciona la cuenta del cliente.</div>
+          </li>
+          <li>
+            <span>2</span>
+            <div>Ingresa el importe en dólares.</div>
+          </li>
+          <li>
+            <span>3</span>
+            <div>Confirma la operación y consulta el resultado.</div>
+          </li>
+        </ol>
+        <div class="help-note">Revisa los datos antes de confirmar tu operación.</div>
+      </aside>
+    </div>
+  </ui:define>
+  <ui:define name="scripts"/>
+</ui:composition>

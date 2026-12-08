@@ -46,4 +46,10 @@ public class CuentaVista implements Serializable {
     public void setDisponibilidad(String v) {
         disponibilidad = v == null ? "DISPONIBLE" : v;
     }
+
+    public String getEtiqueta() {
+        return String.format(java.util.Locale.US, "%s · $ %,.2f%s", numero, saldo,
+                "ACTIVA".equalsIgnoreCase(estado) ? "" : " · " + estado);
+    }
+    public String getUltimosDigitos() { return numero == null ? "" : numero.substring(Math.max(0, numero.length() - 4)); }
 }

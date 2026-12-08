@@ -5,7 +5,8 @@ package ec.edu.monster.modelos;
  * JavaBean convencional porque JSF/EL resuelve sus propiedades mediante
  * getters, no mediante los accesores propios de un record.
  */
-public final class ClienteCuentaVista {
+public final class ClienteCuentaVista implements java.io.Serializable {
+    private static final long serialVersionUID = 1L;
 
     private final String id;
     private final String nombre;

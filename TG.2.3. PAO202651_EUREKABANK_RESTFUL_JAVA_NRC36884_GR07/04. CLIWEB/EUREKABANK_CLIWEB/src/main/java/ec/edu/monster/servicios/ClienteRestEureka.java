@@ -220,4 +220,13 @@ public final class ClienteRestEureka {
     private static String q(String s) {
         return Json.createValue(s == null ? "" : s).toString();
     }
+
+    public List<CuentaVista> cuentasPropias(String token, String usuarioId) throws Exception {
+        JsonObject perfil = obj(call("GET", "/usuarios/" + path(usuarioId) + "/perfil", token, null));
+        List<CuentaVista> result = new ArrayList<>();
+        JsonArray propias = perfil.getJsonArray("cuentas");
+        if (propias != null) for (JsonValue value : propias) result.add(cuenta(value.asJsonObject()));
+        return result;
+    }
+
 }

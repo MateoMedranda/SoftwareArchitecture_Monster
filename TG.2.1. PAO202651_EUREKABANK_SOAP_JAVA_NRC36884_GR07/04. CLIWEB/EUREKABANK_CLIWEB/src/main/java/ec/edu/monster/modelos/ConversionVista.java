@@ -3,7 +3,8 @@ package ec.edu.monster.modelos;
 import java.math.BigDecimal;
 
 /** Datos de conversión presentados por el panel web. */
-public class ConversionVista {
+public class ConversionVista implements java.io.Serializable {
+    private static final long serialVersionUID = 1L;
     private final BigDecimal importe, tasa, resultado;
     private final String origen, destino, fecha;
 

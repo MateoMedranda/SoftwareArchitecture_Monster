@@ -1,1 +1,76 @@
-<!DOCTYPE html><html xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html"><h:head><title>EUREKABANK RESTFUL · Ingreso</title><h:outputStylesheet library="css" name="eureka.css"/></h:head><h:body styleClass="login-page"><main class="login-card"><div class="brand"><h:graphicImage library="img" name="logo.png" styleClass="brand-logo"/><span class="logo-fallback">◆</span><div><b>EUREKABANK RESTFUL</b><small>Cliente web · API RESTful</small></div></div><section><h1>Tu dinero, en movimiento.</h1><p>Ingresa para consultar y operar tus cuentas con tranquilidad.</p><h:form styleClass="login-form"><h:outputLabel for="user" value="Usuario"/><h:inputText id="user" value="#{sesionBean.usuario}" required="true" styleClass="field"/><h:outputLabel for="pass" value="Contraseña"/><h:inputSecret id="pass" value="#{sesionBean.contrasenia}" required="true" styleClass="field"/><h:outputText value="#{sesionBean.mensaje}" rendered="#{not empty sesionBean.mensaje}" styleClass="alert error"/><h:commandButton value="Ingresar a mi banca" action="#{sesionBean.iniciar}" styleClass="primary"/></h:form><p><a href="#{request.contextPath}/agencias" class="ghost">Buscar agencias y rutas</a></p></section><footer>Protegido por sesiones JWT · API RESTful</footer></main></h:body></html>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core" xmlns:ui="jakarta.faces.facelets" xmlns:a="http://xmlns.jcp.org/jsf/passthrough" lang="es">
+  <h:head>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <meta name="theme-color" content="#102b43"/>
+    <link rel="icon" type="image/png" href="#{resource['img:logo.png']}"/>
+    <link rel="apple-touch-icon" href="#{resource['img:logo.png']}"/>
+    <title>Ingresar · EurekaBank RESTful</title>
+    <h:outputStylesheet library="css" name="eureka.css"/>
+  </h:head>
+  <h:body styleClass="login-page">
+    <main class="login-layout">
+      <section class="login-story">
+        <div class="brand">
+          <span class="brand-mark login-brand-mark">
+            <h:graphicImage library="img" name="logo.png" alt="Logo de EurekaBank"/>
+          </span>
+          <span>
+            <b>EUREKA<span class="brand-accent">BANK</span>
+            </b>
+            <small>Tu banca, más cerca.</small>
+          </span>
+        </div>
+        <div class="login-story-copy">
+          <p class="eyebrow">BIENVENIDO A TU BANCA</p>
+          <h1>Grandes planes.<br/>Pasos sencillos.</h1>
+          <p>Consulta tus cuentas, mueve tu dinero y paga con QR. Todo desde un mismo lugar.</p>
+        </div>
+        <h:graphicImage library="img" name="logo.png" alt="Monster, mascota de EurekaBank" styleClass="login-mascot"/>
+        <span class="story-caption">Tu dinero, en movimiento.</span>
+      </section>
+      <section class="login-form-side">
+        <div class="login-card">
+          <span class="channel-badge">BANCA WEB · RESTful</span>
+          <h2>Qué bueno verte.</h2>
+          <p>Ingresa tus datos para empezar.</p>
+          <h:form id="loginForm" styleClass="login-form">
+            <h:messages styleClass="alert error"/>
+            <div class="form-field">
+              <h:outputLabel for="user" value="Usuario"/>
+              <h:inputText id="user" value="#{sesionBean.usuario}" required="true" requiredMessage="Ingresa tu usuario." styleClass="field" a:autocomplete="username" a:placeholder="Tu usuario"/>
+              <h:message for="user" styleClass="field-error"/>
+            </div>
+            <div class="form-field">
+              <h:outputLabel for="pass" value="Contraseña"/>
+              <div class="password-field">
+                <h:inputSecret id="pass" value="#{sesionBean.contrasenia}" required="true" requiredMessage="Ingresa tu contraseña." styleClass="field" a:autocomplete="current-password" a:placeholder="Tu contraseña"/>
+                <button type="button" data-toggle-password="true" aria-label="Mostrar contraseña" aria-pressed="false">Ver</button>
+              </div>
+              <h:message for="pass" styleClass="field-error"/>
+            </div>
+            <h:outputText value="#{sesionBean.mensaje}" rendered="#{not empty sesionBean.mensaje}" styleClass="alert error" a:role="alert"/>
+            <h:commandButton value="Ingresar a mi banca" action="#{sesionBean.iniciar}" styleClass="primary login-submit"/>
+          </h:form>
+          <div class="login-divider">
+            <span>También puedes</span>
+          </div>
+          <h:link outcome="/agencias" styleClass="login-agencies">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3ZM9 3v15m6-12v15"/>
+            </svg> Buscar agencias y rutas <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="m9 5 7 7-7 7"/>
+            </svg>
+          </h:link>
+          <small class="login-security">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="5" y="10" width="14" height="11" rx="3"/>
+              <path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/>
+            </svg> Un espacio para gestionar tus cuentas.</small>
+        </div>
+        <footer>EurekaBank · Banca web RESTful</footer>
+      </section>
+    </main>
+    <h:outputScript library="js" name="eureka.js" target="body"/>
+  </h:body>
+</html>

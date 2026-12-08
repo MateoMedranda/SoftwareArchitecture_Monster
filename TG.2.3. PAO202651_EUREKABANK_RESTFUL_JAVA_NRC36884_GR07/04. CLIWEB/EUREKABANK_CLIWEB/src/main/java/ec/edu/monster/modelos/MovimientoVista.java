@@ -2,7 +2,8 @@ package ec.edu.monster.modelos;
 
 import java.math.BigDecimal;
 
-public class MovimientoVista {
+public class MovimientoVista implements java.io.Serializable {
+    private static final long serialVersionUID = 1L;
 
     private final String id, tipo, fecha, responsable;
     private final BigDecimal monto;

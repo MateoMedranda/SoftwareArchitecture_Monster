@@ -1,0 +1,81 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core" xmlns:ui="jakarta.faces.facelets" xmlns:a="http://xmlns.jcp.org/jsf/passthrough" template="/WEB-INF/templates/app.xhtml">
+  <ui:param name="titulo" value="Movimientos"/>
+  <ui:param name="pagina" value="movimientos"/>
+  <ui:param name="descripcion" value="Selecciona una cuenta y revisa sus movimientos registrados."/>
+  <ui:param name="zona" value=""/>
+  <ui:param name="publico" value="false"/>
+  <ui:define name="metadata">
+    <f:metadata>
+      <f:viewAction action="#{sesionBean.validarAcceso}"/>
+      <f:viewAction action="#{bancaBean.cargarCuentas}" if="#{sesionBean.activa}"/>
+      <f:viewAction action="#{bancaBean.prepararHistorial}" if="#{sesionBean.activa}"/>
+    </f:metadata>
+  </ui:define>
+  <ui:define name="head"/>
+  <ui:define name="content">
+    <article class="surface history-card">
+      <p class="eyebrow">CONSULTA</p>
+      <h2>Movimientos</h2>
+      <h:form id="historyForm" styleClass="form-grid">
+        <div class="history-query">
+          <div class="form-field">
+            <h:outputLabel for="historyAccount" value="Cuenta a consultar"/>
+            <h:selectOneMenu id="historyAccount" value="#{bancaBean.cuentaId}" styleClass="field" required="true" requiredMessage="Selecciona una cuenta.">
+              <f:selectItem itemLabel="Selecciona una cuenta" itemValue="" noSelectionOption="true"/>
+              <f:selectItems value="#{bancaBean.cuentas}" var="cuenta" itemValue="#{cuenta.numero}" itemLabel="#{cuenta.etiqueta}"/>
+            </h:selectOneMenu>
+          </div>
+          <h:commandButton value="Consultar historial" action="#{bancaBean.consultarMovimientos}" styleClass="ghost">
+            <f:ajax execute="@form" render="@form :globalMessage"/>
+          </h:commandButton>
+        </div>
+        <h:panelGroup id="historyPanel" layout="block">
+          <div class="table-wrap">
+            <table class="movement-table">
+              <colgroup>
+                <col style="width:24%"/>
+                <col style="width:20%"/>
+                <col style="width:10%"/>
+                <col style="width:16%"/>
+                <col style="width:30%"/>
+              </colgroup>
+              <thead>
+                <tr>
+                  <th>ID de transacción<span class="column-resizer" aria-label="Redimensionar columna"/>
+                  </th>
+                  <th>Tipo<span class="column-resizer" aria-label="Redimensionar columna"/>
+                  </th>
+                  <th>Monto<span class="column-resizer" aria-label="Redimensionar columna"/>
+                  </th>
+                  <th>Fecha<span class="column-resizer" aria-label="Redimensionar columna"/>
+                  </th>
+                  <th>Registrado por</th>
+                </tr>
+              </thead>
+              <tbody>
+                <ui:repeat value="#{bancaBean.movimientos}" var="m">
+                  <tr>
+                    <td class="transaction-id" title="#{m.id}">#{m.id}</td>
+                    <td title="#{m.tipo}">#{m.tipo}</td>
+                    <td>$ <h:outputText value="#{m.monto}">
+                        <f:convertNumber minFractionDigits="2" maxFractionDigits="2"/>
+                      </h:outputText>
+                    </td>
+                    <td>#{m.fecha}</td>
+                    <td title="#{m.responsable}">#{m.responsable}</td>
+                  </tr>
+                </ui:repeat>
+                <ui:fragment rendered="#{empty bancaBean.movimientos}">
+                  <tr>
+                    <td colspan="5" class="empty-table">No hay movimientos para la cuenta consultada.</td>
+                  </tr>
+                </ui:fragment>
+              </tbody>
+            </table>
+          </div>
+        </h:panelGroup>
+      </h:form>
+    </article>
+  </ui:define>
+  <ui:define name="scripts"/>
+</ui:composition>

@@ -2,22 +2,26 @@ package ec.edu.monster.controladores;
 
 import ec.edu.monster.modelos.*;
 import ec.edu.monster.servicios.ClienteRestEureka;
-import jakarta.enterprise.context.RequestScoped;
+import jakarta.faces.view.ViewScoped;
+import java.io.Serializable;
 import jakarta.inject.Inject;
 import jakarta.inject.Named;
 import java.math.BigDecimal;
 import java.util.*;
 
 /**
- * Casos de uso del panel; valida la entrada antes de llamar al API REST.
+ * Operaciones de banca de las vistas web; valida la entrada antes de llamar al servidor.
  */
 @Named
-@RequestScoped
-public class BancaBean {
+@ViewScoped
+public class BancaBean implements Serializable {
+    private static final long serialVersionUID = 1L;
+    private boolean cuentasCargadas;
+    private List<CuentaVista> cuentasPropias;
 
     @Inject
     private SesionBean sesion;
-    private final ClienteRestEureka soap = new ClienteRestEureka();
+    private transient ClienteRestEureka soap = new ClienteRestEureka();
     private List<CuentaVista> cuentas = List.of();
     private List<MovimientoVista> movimientos = List.of();
     private List<ClienteCuentaVista> clientes = List.of();
@@ -33,8 +37,10 @@ public class BancaBean {
     private String errorConversion;
 
     public void cargarCuentas() {
+        cuentasCargadas = true;
+        cuentasPropias = null;
         try {
-            cuentas = soap.cuentas(sesion.getToken());
+            cuentas = cliente().cuentas(sesion.getToken());
             actualizarDisponibilidades();
         } catch (Exception e) {
             error(e);
@@ -44,7 +50,7 @@ public class BancaBean {
     public void refrescarDisponibilidades() {
         try {
             if (cuentas.isEmpty()) {
-                cuentas = soap.cuentas(sesion.getToken());
+                cuentas = cliente().cuentas(sesion.getToken());
             }
             actualizarDisponibilidades();
         } catch (Exception ignored) {
@@ -52,7 +58,7 @@ public class BancaBean {
     }
 
     private void actualizarDisponibilidades() throws Exception {
-        Map<String, String> estados = soap.disponibilidades(sesion.getToken());
+        Map<String, String> estados = cliente().disponibilidades(sesion.getToken());
         for (CuentaVista cuenta : cuentas) {
             cuenta.setDisponibilidad(estados.get(cuenta.getId()));
         }
@@ -60,7 +66,7 @@ public class BancaBean {
 
     public void cargarPerfil() {
         try {
-            perfil = soap.perfil(sesion.getToken(), sesion.getUsuarioId());
+            perfil = cliente().perfil(sesion.getToken(), sesion.getUsuarioId());
         } catch (Exception e) {
             error(e);
         }
@@ -68,7 +74,7 @@ public class BancaBean {
 
     public void cargarClientes() {
         try {
-            clientes = soap.clientesParaCuenta(sesion.getToken());
+            clientes = cliente().clientesParaCuenta(sesion.getToken());
             mensaje = null;
             mensajeExito = false;
         } catch (Exception e) {
@@ -82,7 +88,7 @@ public class BancaBean {
                 falloValidacion("Selecciona un cliente antes de crear la cuenta.");
                 return;
             }
-            cuentaCreada = soap.crearCuentaParaUsuario(sesion.getToken(), clienteSeleccionado);
+            cuentaCreada = cliente().crearCuentaParaUsuario(sesion.getToken(), clienteSeleccionado);
             exito("Cuenta " + cuentaCreada.getNumero() + " creada y asignada correctamente.");
             clienteSeleccionado = null;
             cargarCuentas();
@@ -96,7 +102,7 @@ public class BancaBean {
             return;
         }
         try {
-            movimientos = soap.movimientos(sesion.getToken(), cuentaId.trim());
+            movimientos = cliente().movimientos(sesion.getToken(), cuentaId.trim());
         } catch (Exception e) {
             error(e);
         }
@@ -117,7 +123,7 @@ public class BancaBean {
         }
         try {
             saldoConversionUsd = cuenta.getSaldo();
-            conversion = soap.convertir(sesion.getToken(), cuenta.getSaldo(), "USD", monedaDestino);
+            conversion = cliente().convertir(sesion.getToken(), cuenta.getSaldo(), "USD", monedaDestino);
         } catch (Exception e) {
             saldoConversionUsd = null;
             errorConversion = mensajeError(e);
@@ -133,7 +139,7 @@ public class BancaBean {
         }
         cuentaConversionRapidaId = cuenta.getId();
         try {
-            conversionRapida = soap.convertir(sesion.getToken(), cuenta.getSaldo(), "USD", moneda);
+            conversionRapida = cliente().convertir(sesion.getToken(), cuenta.getSaldo(), "USD", moneda);
         } catch (Exception e) {
             errorConversion = mensajeError(e);
         }
@@ -143,7 +149,7 @@ public class BancaBean {
         if (id == null) return null;
         if (cuentas.isEmpty() && sesion.getActiva()) {
             try {
-                cuentas = soap.cuentas(sesion.getToken());
+                cuentas = cliente().cuentas(sesion.getToken());
             } catch (Exception e) {
                 errorConversion = mensajeError(e);
                 return null;
@@ -169,7 +175,7 @@ public class BancaBean {
             return;
         }
         try {
-            soap.transferir(sesion.getToken(), origen.trim(), destino.trim(), monto);
+            cliente().transferir(sesion.getToken(), origen.trim(), destino.trim(), monto);
             exito("Transferencia completada y registrada en auditoría.");
             origen = destino = null;
             monto = null;
@@ -188,7 +194,7 @@ public class BancaBean {
             return;
         }
         try {
-            soap.movimiento(sesion.getToken(), tipo, cuentaId.trim(), monto);
+            cliente().movimiento(sesion.getToken(), tipo, cuentaId.trim(), monto);
             exito("Operación registrada correctamente.");
             cuentaId = null;
             monto = null;
@@ -205,7 +211,7 @@ public class BancaBean {
             return;
         }
         try {
-            soap.reversar(sesion.getToken(), transaccionId.trim());
+            cliente().reversar(sesion.getToken(), transaccionId.trim());
             exito("Reversa registrada correctamente.");
             transaccionId = null;
             cargarCuentas();
@@ -227,6 +233,10 @@ public class BancaBean {
             falloValidacion("El monto debe ser mayor a cero.");
             return false;
         }
+        if (monto.stripTrailingZeros().scale() > 2) {
+            falloValidacion("El importe debe tener como máximo dos decimales.");
+            return false;
+        }
         return true;
     }
 
@@ -246,7 +256,7 @@ public class BancaBean {
     }
 
     public List<CuentaVista> getCuentas() {
-        if (cuentas.isEmpty() && sesion.getActiva()) {
+        if (!cuentasCargadas && sesion.getActiva()) {
             cargarCuentas();
         }
         return cuentas;
@@ -341,4 +351,50 @@ public class BancaBean {
     public boolean isMensajeExito() {
         return mensajeExito;
     }
+
+    private ClienteRestEureka cliente() {
+        if (soap == null) soap = new ClienteRestEureka();
+        return soap;
+    }
+
+    public List<CuentaVista> getCuentasPropias() {
+        if (cuentasPropias == null) {
+            if (!sesion.getActiva()) return List.of();
+            if (sesion.getCliente()) cuentasPropias = getCuentas();
+            else {
+                try {
+                    cuentasPropias = cliente().cuentasPropias(sesion.getToken(), sesion.getUsuarioId());
+                    Map<String, String> disponibilidad = new HashMap<>();
+                    for (CuentaVista c : getCuentas()) disponibilidad.put(c.getId(), c.getDisponibilidad());
+                    for (CuentaVista c : cuentasPropias) c.setDisponibilidad(disponibilidad.get(c.getId()));
+                } catch (Exception e) { error(e); return List.of(); }
+            }
+        }
+        return cuentasPropias;
+    }
+
+    public List<CuentaVista> getCuentasOrigen() {
+        return getCuentasPropias().stream().filter(c -> "ACTIVA".equalsIgnoreCase(c.getEstado())).toList();
+    }
+
+    public BigDecimal getSaldoTotalPropio() {
+        return getCuentasPropias().stream().map(CuentaVista::getSaldo).reduce(BigDecimal.ZERO, BigDecimal::add);
+    }
+
+    public CuentaVista getCuentaOrigenSeleccionada() {
+        return getCuentasOrigen().stream().filter(c -> c.getNumero().equals(origen)).findFirst().orElse(null);
+    }
+
+    public CuentaVista getCuentaOperacionSeleccionada() {
+        return getCuentas().stream().filter(c -> c.getNumero().equals(cuentaId)).findFirst().orElse(null);
+    }
+
+    public void depositar() { tipo = "INGRESO"; registrar(); }
+    public void retirar() { tipo = "RETIRO"; registrar(); }
+
+    public void prepararHistorial() {
+        if (cuentaId == null && !getCuentas().isEmpty()) cuentaId = getCuentas().get(0).getNumero();
+        if (cuentaId != null) consultarMovimientos();
+    }
+
 }
