@@ -38,7 +38,7 @@ Desde la raiz del proyecto:
 
 ```powershell
 & '.\04. SERVIDOR\verificar-configuracion.ps1'
-& '.\04. SERVIDOR\verificar-bdd.ps1'
+docker compose -f '.\03. BDD\Docker\docker-compose.yml' ps
 ```
 
 Interfaz local: [EurekaBank](http://localhost:9080/EUREKABANK_CLIWEB_RESTFUL/login.xhtml).

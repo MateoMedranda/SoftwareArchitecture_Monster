@@ -36,11 +36,11 @@ Copy-Item -LiteralPath '.development.env.example' -Destination '04. SERVIDOR/.de
 & '.\04. SERVIDOR\iniciar-parte3.ps1' -JavaHome 'C:/Program Files/Java/jdk-25.0.4'
 ```
 
-Si el archivo de configuración ya existe, editarlo en lugar de sobrescribirlo. El script admite `-PayaraHome`, `-Maven` y `-JavaHome` para instalaciones diferentes. Inicia Docker Compose, compila ambos WAR y crea o reutiliza el dominio local `target/parte3-domains/eurekabank-parte3`. Despliega en el puerto HTTP `18080`, con administración en `18048`.
+Si el archivo de configuración ya existe, editarlo en lugar de sobrescribirlo. El script admite `-PayaraHome`, `-Maven` y `-JavaHome` para instalaciones diferentes. La base debe estar iniciada previamente desde `03. BDD/Docker`. El script compila ambos WAR y crea o reutiliza el dominio local `target/parte3-domains/eurekabank-parte3`. Despliega en el puerto HTTP `18080`, con administración en `18048`.
 
 - Interfaz: `http://localhost:18080/EUREKABANK_CLIWEB_RESTFUL/agencias`.
 - API: `http://127.0.0.1:18080/EUREKABANK-RESTFUL/api/agencias`.
-- Verificación de datos: `& '.\04. SERVIDOR\verificar-parte3.ps1'`. El script crea una agencia temporal, prueba su visibilidad y filtrado y la elimina en `finally`.
+- Datos iniciales y preparación de MySQL: consulta el README de `03. BDD/Manual` o `03. BDD/Docker`.
 - Pruebas de selección de rutas: `node --test '04. CLIWEB/EUREKABANK_CLIWEB/src/test/js/mapa-core.test.cjs'`.
 
 ## Persistencia e integración con la base existente

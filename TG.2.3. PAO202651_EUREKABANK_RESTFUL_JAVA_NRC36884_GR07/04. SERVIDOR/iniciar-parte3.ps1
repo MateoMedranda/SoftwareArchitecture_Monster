@@ -34,7 +34,6 @@ function Invoke-Checked {
     if ($LASTEXITCODE -ne 0) { throw "Fallo el comando: $Executable (codigo $LASTEXITCODE)." }
 }
 
-Invoke-Checked 'docker' @('compose', '-f', (Join-Path $PSScriptRoot 'docker-compose.yml'), 'up', '-d', '--wait')
 Invoke-Checked $Maven @('--batch-mode', '-f', (Join-Path $PSScriptRoot 'EUREKABANK/pom.xml'), 'clean', 'package')
 Invoke-Checked $Maven @('--batch-mode', '-f', (Join-Path $projectRoot '04. CLIWEB/EUREKABANK_CLIWEB/pom.xml'), 'package')
 New-Item -ItemType Directory -Path $domainRoot -Force | Out-Null

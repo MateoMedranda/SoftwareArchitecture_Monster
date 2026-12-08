@@ -15,7 +15,7 @@ function Read-Configuration([string]$File) {
 }
 
 $server = Read-Configuration (Join-Path $PSScriptRoot '.development.env')
-$compose = Read-Configuration (Join-Path $PSScriptRoot '.env')
+$compose = Read-Configuration (Join-Path $root '03. BDD/Docker/.env')
 $client = Read-Configuration (Join-Path $root '04. CLIWEB/EUREKABANK_CLIWEB/.development.env')
 foreach ($key in @('MYSQL_HOST','MYSQL_PUERTO','MYSQL_DATABASE','MYSQL_USER','MYSQL_PASSWORD','MYSQL_SSL_MODE','JWT_SECRETO')) {
     if ([string]::IsNullOrWhiteSpace($server[$key])) { throw "Falta $key en el perfil del servidor." }
