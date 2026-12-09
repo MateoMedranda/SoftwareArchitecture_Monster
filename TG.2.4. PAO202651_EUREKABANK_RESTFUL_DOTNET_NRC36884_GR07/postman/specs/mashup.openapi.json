@@ -1,0 +1,657 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "EurekaBank .NET Mashup — ampliación compatible",
+    "version": "2.0.0",
+    "description": "SQL Server; conversión informativa; QR dinámico de importe fijo, un solo uso y clave idempotente. Agencias públicas. Los endpoints previos conservan sus contratos."
+  },
+  "servers": [
+    {
+      "url": "http://localhost:62558/api/v1"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "Bearer": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    },
+    "schemas": {
+      "ConversionRequest": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string"
+          },
+          "amount": {
+            "type": "number"
+          },
+          "from": {
+            "type": "string"
+          },
+          "to": {
+            "type": "string"
+          }
+        }
+      },
+      "MerchantRequest": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "taxId": {
+            "type": "string"
+          },
+          "receiverNumber": {
+            "type": "string"
+          },
+          "address": {
+            "type": "string"
+          },
+          "phone": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          }
+        }
+      },
+      "CreateQrRequest": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string"
+          },
+          "merchantId": {
+            "type": "string"
+          },
+          "amount": {
+            "type": "number"
+          },
+          "minutes": {
+            "type": "integer"
+          }
+        }
+      },
+      "QrQuery": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string"
+          },
+          "qrToken": {
+            "type": "string"
+          }
+        }
+      },
+      "PayQrRequest": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string"
+          },
+          "qrToken": {
+            "type": "string"
+          },
+          "sourceNumber": {
+            "type": "string"
+          },
+          "idempotencyKey": {
+            "type": "string"
+          }
+        }
+      },
+      "PaymentQuery": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string"
+          },
+          "paymentId": {
+            "type": "string"
+          }
+        }
+      },
+      "CustomerWriteRequest": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "userName": {
+            "type": "string"
+          },
+          "firstName": {
+            "type": "string"
+          },
+          "lastName": {
+            "type": "string"
+          },
+          "phone": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "identification": {
+            "type": "string"
+          },
+          "password": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  },
+  "paths": {
+    "/agencies": {
+      "get": {
+        "operationId": "GetAgencies",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "ServiceResult<T> con datos públicos del resultado"
+          },
+          "400": {
+            "description": "Datos inválidos"
+          },
+          "401": {
+            "description": "Sesión inválida o vencida"
+          },
+          "403": {
+            "description": "Permiso insuficiente"
+          },
+          "409": {
+            "description": "Conflicto o solicitud QR ya pagada"
+          }
+        }
+      }
+    },
+    "/conversion": {
+      "post": {
+        "operationId": "Convert",
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "ServiceResult<T> con datos públicos del resultado"
+          },
+          "400": {
+            "description": "Datos inválidos"
+          },
+          "401": {
+            "description": "Sesión inválida o vencida"
+          },
+          "403": {
+            "description": "Permiso insuficiente"
+          },
+          "409": {
+            "description": "Conflicto o solicitud QR ya pagada"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConversionRequest"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/merchants": {
+      "get": {
+        "operationId": "GetMerchants",
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "ServiceResult<T> con datos públicos del resultado"
+          },
+          "400": {
+            "description": "Datos inválidos"
+          },
+          "401": {
+            "description": "Sesión inválida o vencida"
+          },
+          "403": {
+            "description": "Permiso insuficiente"
+          },
+          "409": {
+            "description": "Conflicto o solicitud QR ya pagada"
+          }
+        }
+      },
+      "post": {
+        "operationId": "CreateMerchant",
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "ServiceResult<T> con datos públicos del resultado"
+          },
+          "400": {
+            "description": "Datos inválidos"
+          },
+          "401": {
+            "description": "Sesión inválida o vencida"
+          },
+          "403": {
+            "description": "Permiso insuficiente"
+          },
+          "409": {
+            "description": "Conflicto o solicitud QR ya pagada"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MerchantRequest"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/qr/requests": {
+      "get": {
+        "operationId": "ListQrRequests",
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "ServiceResult<T> con datos públicos del resultado"
+          },
+          "400": {
+            "description": "Datos inválidos"
+          },
+          "401": {
+            "description": "Sesión inválida o vencida"
+          },
+          "403": {
+            "description": "Permiso insuficiente"
+          },
+          "409": {
+            "description": "Conflicto o solicitud QR ya pagada"
+          }
+        }
+      },
+      "post": {
+        "operationId": "CreateQr",
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "ServiceResult<T> con datos públicos del resultado"
+          },
+          "400": {
+            "description": "Datos inválidos"
+          },
+          "401": {
+            "description": "Sesión inválida o vencida"
+          },
+          "403": {
+            "description": "Permiso insuficiente"
+          },
+          "409": {
+            "description": "Conflicto o solicitud QR ya pagada"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateQrRequest"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/qr/resolve": {
+      "post": {
+        "operationId": "ResolveQr",
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "ServiceResult<T> con datos públicos del resultado"
+          },
+          "400": {
+            "description": "Datos inválidos"
+          },
+          "401": {
+            "description": "Sesión inválida o vencida"
+          },
+          "403": {
+            "description": "Permiso insuficiente"
+          },
+          "409": {
+            "description": "Conflicto o solicitud QR ya pagada"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/QrQuery"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/qr/requests/revoke": {
+      "post": {
+        "operationId": "RevokeQr",
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "ServiceResult<T> con datos públicos del resultado"
+          },
+          "400": {
+            "description": "Datos inválidos"
+          },
+          "401": {
+            "description": "Sesión inválida o vencida"
+          },
+          "403": {
+            "description": "Permiso insuficiente"
+          },
+          "409": {
+            "description": "Conflicto o solicitud QR ya pagada"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/QrQuery"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/qr/payments": {
+      "get": {
+        "operationId": "GetPayments",
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "ServiceResult<T> con datos públicos del resultado"
+          },
+          "400": {
+            "description": "Datos inválidos"
+          },
+          "401": {
+            "description": "Sesión inválida o vencida"
+          },
+          "403": {
+            "description": "Permiso insuficiente"
+          },
+          "409": {
+            "description": "Conflicto o solicitud QR ya pagada"
+          }
+        }
+      },
+      "post": {
+        "operationId": "PayQr",
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "ServiceResult<T> con datos públicos del resultado"
+          },
+          "400": {
+            "description": "Datos inválidos"
+          },
+          "401": {
+            "description": "Sesión inválida o vencida"
+          },
+          "403": {
+            "description": "Permiso insuficiente"
+          },
+          "409": {
+            "description": "Conflicto o solicitud QR ya pagada"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PayQrRequest"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/qr/payments/{paymentId}": {
+      "get": {
+        "operationId": "GetPayment",
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "ServiceResult<T> con datos públicos del resultado"
+          },
+          "400": {
+            "description": "Datos inválidos"
+          },
+          "401": {
+            "description": "Sesión inválida o vencida"
+          },
+          "403": {
+            "description": "Permiso insuficiente"
+          },
+          "409": {
+            "description": "Conflicto o solicitud QR ya pagada"
+          }
+        },
+        "parameters": [
+          {
+            "in": "path",
+            "name": "paymentId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/qr/payments/{paymentId}/reversal": {
+      "post": {
+        "operationId": "ReversePayment",
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "ServiceResult<T> con datos públicos del resultado"
+          },
+          "400": {
+            "description": "Datos inválidos"
+          },
+          "401": {
+            "description": "Sesión inválida o vencida"
+          },
+          "403": {
+            "description": "Permiso insuficiente"
+          },
+          "409": {
+            "description": "Conflicto o solicitud QR ya pagada"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PaymentQuery"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "in": "path",
+            "name": "paymentId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/customer-details": {
+      "get": {
+        "operationId": "GetCustomerDetails",
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "ServiceResult<T> con datos públicos del resultado"
+          },
+          "400": {
+            "description": "Datos inválidos"
+          },
+          "401": {
+            "description": "Sesión inválida o vencida"
+          },
+          "403": {
+            "description": "Permiso insuficiente"
+          },
+          "409": {
+            "description": "Conflicto o solicitud QR ya pagada"
+          }
+        }
+      },
+      "post": {
+        "operationId": "RegisterCustomer",
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "ServiceResult<T> con datos públicos del resultado"
+          },
+          "400": {
+            "description": "Datos inválidos"
+          },
+          "401": {
+            "description": "Sesión inválida o vencida"
+          },
+          "403": {
+            "description": "Permiso insuficiente"
+          },
+          "409": {
+            "description": "Conflicto o solicitud QR ya pagada"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CustomerWriteRequest"
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "operationId": "UpdateCustomer",
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "ServiceResult<T> con datos públicos del resultado"
+          },
+          "400": {
+            "description": "Datos inválidos"
+          },
+          "401": {
+            "description": "Sesión inválida o vencida"
+          },
+          "403": {
+            "description": "Permiso insuficiente"
+          },
+          "409": {
+            "description": "Conflicto o solicitud QR ya pagada"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CustomerWriteRequest"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

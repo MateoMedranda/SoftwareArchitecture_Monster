@@ -1,39 +1,16 @@
 using Microsoft.Data.SqlClient;
-
 namespace EurekaBank.Server;
-
-// Construye la cadena de conexión a SQL Server (AWS RDS) a partir de variables
-// de entorno. Se usa SqlConnectionStringBuilder para escapar correctamente
-// contraseñas con caracteres especiales (; = { }).
-public static class ConexionDB
-{
-    public static string Build(IConfiguration config)
-    {
-        // 1) Override total: ConnectionStrings:EurekaBank (appsettings o variable ConnectionStrings__EurekaBank).
-        var explicitCs = config.GetConnectionString("EurekaBank");
-        if (!string.IsNullOrWhiteSpace(explicitCs)) return explicitCs;
-
-        // 2) Construcción desde variables granulares.
-        var host = Require("DB_HOST");
-        var port = config["DB_PORT"] ?? "1433";
-        var name = config["DB_NAME"] ?? "arquitectura_db";
-
-        var builder = new SqlConnectionStringBuilder
-        {
-            DataSource = $"{host},{port}",
-            InitialCatalog = name,
-            UserID = Require("DB_USER"),
-            Password = Require("DB_PASSWORD"),
-            Encrypt = SqlConnectionEncryptOption.Mandatory, // AWS RDS: tráfico cifrado
-            TrustServerCertificate = true,                  // RDS usa certificado propio
-            ConnectTimeout = 30
-        };
-
-        return builder.ConnectionString;
-    }
-
-    private static string Require(string key) =>
-        Environment.GetEnvironmentVariable(key) is { Length: > 0 } value
-            ? value
-            : throw new InvalidOperationException($"Falta la variable de entorno obligatoria '{key}'.");
+public static class ConexionDB {
+ public static string Build(IConfiguration config) {
+  var full=config.GetConnectionString("EurekaBank");if(!string.IsNullOrWhiteSpace(full))return new SqlConnectionStringBuilder(full).ConnectionString;
+  string Required(string key)=>string.IsNullOrWhiteSpace(config[key])?throw new InvalidOperationException($"Falta {key} en .development.env o en las variables del proceso."):config[key]!;
+  int Number(string key,int fallback)=>int.TryParse(config[key],out var value)&&value>=0?value:fallback;
+  bool Flag(string key,bool fallback)=>bool.TryParse(config[key],out var value)?value:fallback;
+  return new SqlConnectionStringBuilder {
+   DataSource=$"{Required("DB_HOST")},{Number("DB_PORT",1433)}",InitialCatalog=Required("DB_NAME"),UserID=Required("DB_USER"),Password=Required("DB_PASSWORD"),
+   Encrypt=Flag("DB_ENCRYPT",true)?SqlConnectionEncryptOption.Mandatory:SqlConnectionEncryptOption.Optional,
+   TrustServerCertificate=Flag("DB_TRUST_SERVER_CERTIFICATE",false),ConnectTimeout=Number("DB_CONNECT_TIMEOUT",15),Pooling=true,
+   MinPoolSize=Number("DB_MIN_POOL",0),MaxPoolSize=Number("DB_MAX_POOL",20),PersistSecurityInfo=false,MultipleActiveResultSets=false,ApplicationName="EurekaBank.Mashup"
+  }.ConnectionString;
+ }
 }

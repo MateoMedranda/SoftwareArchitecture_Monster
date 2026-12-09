@@ -1,0 +1,3 @@
+@model TallerViewModel
+@{ViewData["Title"]="Reversas";ViewData["Description"]="Corrige un depósito o retiro conservando el historial original.";}
+<section class="surface operation-card"><h2>Reversar movimiento</h2><p>Solo se revierten depósitos o retiros simples. Los pagos QR se anulan desde su comprobante.</p><form asp-action="Reverse" method="post" class="form-grid"><div class="form-field"><label for="movementId">ID de la transacción original</label><input id="movementId" name="movementId" class="field" required placeholder="Copia el ID desde Movimientos"/></div><button type="submit" class="danger" data-confirm="¿Confirmas la reversa del movimiento indicado?">Confirmar reversa</button><a asp-action="Movements" class="text-link">Ir a movimientos →</a></form></section>

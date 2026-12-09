@@ -1,0 +1,21 @@
+using Microsoft.OpenApi.Models;
+using EurekaBank.Server;
+using EurekaBank.Configuration;
+using Microsoft.EntityFrameworkCore;
+EnvironmentFile.Load();
+var builder=WebApplication.CreateBuilder(args);
+var urls=Environment.GetEnvironmentVariable("ASPNETCORE_URLS")??builder.Configuration["EUREKABANK_SERVER_URL"]??"http://localhost:62558";
+builder.WebHost.UseUrls(urls);
+builder.Services.AddDbContext<EurekaDbContext>(options=>options.UseSqlServer(ConexionDB.Build(builder.Configuration),sql=>sql.CommandTimeout(25)));
+builder.Services.AddScoped<EurekaBankService>();builder.Services.AddScoped<MashupService>();builder.Services.AddMemoryCache();
+builder.Services.AddHttpClient("Frankfurter",client=>{client.BaseAddress=new Uri((builder.Configuration["FRANKFURTER_URL"]??"https://api.frankfurter.dev/v2/").TrimEnd('/')+"/");client.Timeout=TimeSpan.FromSeconds(10);});
+builder.Services.AddControllers();builder.Services.AddEndpointsApiExplorer();builder.Services.AddSwaggerGen(options=>{
+ options.SwaggerDoc("v1",new OpenApiInfo{Title="EurekaBank RESTful .NET — taller ampliado",Version="v1"});
+ options.AddSecurityDefinition("Bearer",new OpenApiSecurityScheme{Type=SecuritySchemeType.Http,Scheme="bearer",Description="Token obtenido al iniciar sesión."});
+ options.AddSecurityRequirement(new OpenApiSecurityRequirement{[new OpenApiSecurityScheme{Reference=new OpenApiReference{Type=ReferenceType.SecurityScheme,Id="Bearer"}}]=Array.Empty<string>()});
+});
+var app=builder.Build();
+app.UseMiddleware<BankErrorMiddleware>();
+app.UseSwagger();app.UseSwaggerUI();app.MapControllers();app.MapGet("/",()=>Results.Redirect("/swagger"));
+app.MapGet("/health",async(EurekaDbContext db)=>{try{return await db.Database.CanConnectAsync()?Results.Ok(new{status="ready",database="SQL Server"}):Results.StatusCode(503);}catch{return Results.StatusCode(503);}});
+app.Run();

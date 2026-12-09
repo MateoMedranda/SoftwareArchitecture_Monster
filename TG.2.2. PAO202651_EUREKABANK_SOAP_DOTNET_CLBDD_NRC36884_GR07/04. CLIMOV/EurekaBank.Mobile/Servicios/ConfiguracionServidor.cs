@@ -4,7 +4,7 @@ namespace EurekaBank.Mobile.Servicios;
 public static class ConfiguracionServidor
 {
     private const string ClaveUrl = "EurekaBank.SoapEndpoint";
-    public const string UrlPredeterminada = "http://10.0.2.2:62556/EurekaBankSoap.svc";
+    public const string UrlPredeterminada = "http://10.0.2.2:51241/EurekaBankSoap.svc";
 
     public static string Url => Preferences.Default.Get(ClaveUrl,
         Environment.GetEnvironmentVariable("EUREKABANK_URL") ?? UrlPredeterminada);

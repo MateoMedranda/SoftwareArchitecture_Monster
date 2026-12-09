@@ -1,17 +1,9 @@
-# Servidor EurekaBank .NET
+# Servidor SOAP .NET
 
-`EurekaBank.Server` es un servicio SOAP WCF construido con CoreWCF y EF Core para SQL Server.
+Se ejecuta con .NET 10. Desde la raíz: `dotnet run --project "04. SERVIDOR/EurekaBank.Server" --no-launch-profile`.
 
-## Servicio
+Escucha en http://localhost:51241. `/health` devuelve 200 cuando conecta con SQL Server.
 
-- WSDL: `http://localhost:5000/EurekaBankSoap.svc?wsdl`
-- Endpoint SOAP: `http://localhost:5000/EurekaBankSoap.svc`
-- Operaciones: login/logout, cuentas, perfil, clientes, movimientos, depósitos, retiros, transferencias, reversas y creación de cuentas.
+La conexión está en `.development.env`, en la raíz del proyecto. `ConnectionStrings__EurekaBank` permite cambiar a SQL Server en la nube sin tocar código. Reinicia el servidor después de cambiarla. Para publicar, indica `EUREKABANK_ENV_FILE` con una ruta accesible al servidor o configura las mismas variables en el servicio/IIS.
 
-## Base de datos
-
-Ejecute `docker compose up -d` en esta carpeta. El contenedor `sql-init` aplica el modelo y los datos al SQL Server 2022. La cadena usada por desarrollo está en `EurekaBank.Server/appsettings.json`.
-
-## IIS
-
-Publique `EurekaBank.Server` en una carpeta de IIS con el Hosting Bundle de .NET 9 instalado. El proyecto contiene `web.config` y el perfil `Properties/PublishProfiles/IIS.pubxml`. Use un Application Pool sin código administrado y configure `ConnectionStrings__EurekaBank` fuera del repositorio para producción.
+Los scripts y Docker Compose de la base están únicamente en `03. BDD`. Consulta el README de la raíz para las cuentas iniciales y las funciones del taller.

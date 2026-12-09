@@ -1,0 +1,65 @@
+<!DOCTYPE html><html lang="es"><head><meta name="viewport" content="width=device-width,initial-scale=1"/><link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/><style>__CSS__</style><style>body{margin:0;padding:12px;color:#123a5a;font:14px Arial;background:#f5f7fb}.surface{background:white;border:1px solid #dbe5eb;border-radius:12px;padding:16px}.field{width:100%;box-sizing:border-box;padding:11px;border:1px solid #cbdce5;border-radius:8px}button{padding:11px;border:0;border-radius:8px;background:#e6f5ef;color:#176b54}button.primary{background:#107c69;color:white}.eyebrow{font-size:10px;color:#598b79}[hidden]{display:none!important}#map{height:360px}.mapa-layout{grid-template-columns:1fr}</style></head><body data-agencias-url="eureka://agencias"><div class="agencias-page">
+      <div id="map-status" class="alert" role="status" aria-live="polite">Preparando el mapa…</div>
+      <div class="mapa-layout">
+        <aside class="mapa-controls">
+          <section class="surface mapa-section" aria-labelledby="origen-title">
+            <p class="eyebrow">01 · PUNTO DE PARTIDA</p>
+            <h2 id="origen-title">¿Desde dónde sales?</h2>
+            <p class="mapa-note">Al calcular una ruta, las coordenadas de origen y destino se envían a OSRM para obtener el recorrido. EurekaBank no guarda tu ubicación.</p>
+            <button id="locate" type="button" class="primary">Usar mi ubicación</button>
+            <p id="location-status" class="mapa-note" role="status" aria-live="polite">También puedes marcar tu origen con un clic en el mapa o introducir coordenadas.</p>
+            <form id="origin-form" class="origin-form">
+              <div>
+                <label for="origin-lat">Latitud</label>
+                <input class="field" id="origin-lat" name="latitud" type="number" step="any" min="-90" max="90" placeholder="-0.180653" required="required"/>
+              </div>
+              <div>
+                <label for="origin-lng">Longitud</label>
+                <input class="field" id="origin-lng" name="longitud" type="number" step="any" min="-180" max="180" placeholder="-78.467834" required="required"/>
+              </div>
+              <button type="submit" class="ghost">Fijar origen</button>
+            </form>
+          </section>
+          <section class="surface mapa-section" aria-labelledby="agencias-title">
+            <div class="mapa-heading">
+              <div>
+                <p class="eyebrow">02 · DESTINO</p>
+                <h2 id="agencias-title">Agencias</h2>
+              </div>
+              <button id="reload" type="button" class="ghost">Actualizar</button>
+            </div>
+            <label class="search-label" for="agency-search">Buscar por nombre, ciudad o dirección</label>
+            <input id="agency-search" class="field" type="search" placeholder="Ej. Quito" autocomplete="off"/>
+            <p id="agency-count" class="mapa-note" role="status"></p>
+            <div id="agencies" class="agencies-list"></div>
+          </section>
+        </aside>
+        <div class="mapa-content">
+          <section class="mapa-frame" aria-label="Mapa de agencias">
+            <div id="map" tabindex="0" aria-label="Mapa interactivo. Selecciona un marcador para consultar la agencia; haz clic en otro punto para fijar tu origen."></div>
+          </section>
+          <section id="selected-agency" class="surface mapa-section" aria-labelledby="selected-title" hidden="hidden">
+            <p class="eyebrow">AGENCIA SELECCIONADA</p>
+            <h2 id="selected-title"></h2>
+            <dl id="agency-details" class="agency-details"></dl>
+            <button id="calculate" class="primary" type="button" disabled="disabled">Calcular rutas</button>
+            <p class="mapa-note">Elige un punto de partida para calcular tu recorrido.</p>
+          </section>
+          <section class="surface mapa-section" aria-labelledby="routes-title">
+            <p class="eyebrow">03 · TU RECORRIDO</p>
+            <h2 id="routes-title">Compara las rutas</h2>
+            <p id="routes-status" class="mapa-note" role="status" aria-live="polite">Selecciona una agencia y un punto de partida.</p>
+            <div class="route-actions">
+              <button id="fastest" type="button" class="ghost" disabled="disabled">Más rápida</button>
+              <button id="shortest" type="button" class="ghost" disabled="disabled">Más corta</button>
+            </div>
+            <div id="routes" class="routes-list"></div>
+            <p class="mapa-note">Comparamos las alternativas devueltas por OSRM. Los tiempos son estimados y no incluyen tráfico en tiempo real.</p>
+          </section>
+        </div>
+      </div>
+      <noscript>
+        <p class="alert error">Activa JavaScript para consultar agencias, utilizar el mapa y calcular rutas.</p>
+      </noscript>
+    </div>
+  <script>window.initialAgencies=__DATA__;const nativeFetch=window.fetch.bind(window);window.fetch=(url,options)=>url==='eureka://agencias'?Promise.resolve(new Response(JSON.stringify(window.initialAgencies),{status:200,headers:{'Content-Type':'application/json'}})):nativeFetch(url,options);</script><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script>__CORE__</script><script>__MAP__</script><script>document.getElementById('locate').addEventListener('click',function(e){e.preventDefault();e.stopImmediatePropagation();location.href='eureka://locate';},true);</script></body></html>

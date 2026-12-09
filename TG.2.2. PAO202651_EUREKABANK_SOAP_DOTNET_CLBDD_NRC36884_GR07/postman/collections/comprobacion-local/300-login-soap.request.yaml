@@ -1,0 +1,22 @@
+{
+  "$kind": "http-request",
+  "name": "Login SOAP",
+  "order": 300,
+  "url": "{{base_url}}/EurekaBankSoap.svc",
+  "method": "POST",
+  "body": {
+    "type": "xml",
+    "content": "<s:Envelope xmlns:s=\"http://schemas.xmlsoap.org/soap/envelope/\" xmlns:c=\"http://schemas.datacontract.org/2004/07/EurekaBank.Contracts\"><s:Body><Login xmlns=\"https://eurekabank.edu.ec/soap\"><request><c:UserName>CLIENTE1</c:UserName><c:Password>Cliente1*2026</c:Password></request></Login></s:Body></s:Envelope>"
+  },
+  "headers": {
+    "Content-Type": "text/xml; charset=utf-8",
+    "SOAPAction": "\"https://eurekabank.edu.ec/soap/EurekaBankSoap/Login\""
+  },
+  "scripts": [
+    {
+      "type": "afterResponse",
+      "language": "text/javascript",
+      "code": "pm.test('Login SOAP aceptado',()=>{pm.response.to.have.status(200);pm.expect(pm.response.text()).to.match(/<(?:\\w+:)?Ok>true</);pm.expect(pm.response.text()).to.include('CLIENTE');});"
+    }
+  ]
+}

@@ -1,37 +1,26 @@
-using CoreWCF;
 using CoreWCF.Channels;
+using CoreWCF;
 using CoreWCF.Configuration;
 using CoreWCF.Description;
 using EurekaBank.Server;
+using EurekaBank.Configuration;
 using Microsoft.EntityFrameworkCore;
-
-var builder = WebApplication.CreateBuilder(args);
-
-// 1. Cargar .development.env desde la raíz del proyecto (si existe).
-EnvFileLoader.Load(Path.Combine(builder.Environment.ContentRootPath, ".development.env"));
-
-// 2. Re-registrar el proveedor de variables de entorno: CreateBuilder ya cargó
-//    los proveedores, así que hay que añadir uno nuevo para ver lo recién cargado.
-builder.Configuration.AddEnvironmentVariables();
-
-// 3. Cadena de conexión: override explícito > variables DB_* > error claro.
-var connectionString = ConexionDB.Build(builder.Configuration);
-
-builder.Services.AddDbContext<EurekaDbContext>(options => options.UseSqlServer(connectionString));
-builder.Services.AddScoped<EurekaBankSoapService>();
-builder.Services.AddServiceModelServices();
-builder.Services.AddServiceModelMetadata();
-
-var app = builder.Build();
-app.UseServiceModel(serviceBuilder =>
-{
-    serviceBuilder.AddService<EurekaBankSoapService>();
-    // Un endpoint por esquema: BasicHttpBinding no atiende HTTPS por sí solo.
-    serviceBuilder.AddServiceEndpoint<EurekaBankSoapService, IEurekaBankSoapService>(new BasicHttpBinding(), "/EurekaBankSoap.svc");
-    serviceBuilder.AddServiceEndpoint<EurekaBankSoapService, IEurekaBankSoapService>(new BasicHttpBinding(BasicHttpSecurityMode.Transport), "/EurekaBankSoap.svc");
-    var metadata = app.Services.GetRequiredService<ServiceMetadataBehavior>();
-    metadata.HttpGetEnabled = true;
-    metadata.HttpsGetEnabled = true;
+EnvironmentFile.Load();
+var builder=WebApplication.CreateBuilder(args);
+var urls=Environment.GetEnvironmentVariable("ASPNETCORE_URLS")??builder.Configuration["EUREKABANK_SERVER_URL"]??"http://localhost:51241";
+builder.WebHost.UseUrls(urls);
+builder.Services.AddDbContext<EurekaDbContext>(options=>options.UseSqlServer(ConexionDB.Build(builder.Configuration),sql=>sql.CommandTimeout(25)));
+builder.Services.AddScoped<EurekaBankService>();builder.Services.AddScoped<MashupService>();builder.Services.AddMemoryCache();
+builder.Services.AddHttpClient("Frankfurter",client=>{client.BaseAddress=new Uri((builder.Configuration["FRANKFURTER_URL"]??"https://api.frankfurter.dev/v2/").TrimEnd('/')+"/");client.Timeout=TimeSpan.FromSeconds(10);});
+builder.Services.AddScoped<EurekaBankSoapService>();builder.Services.AddServiceModelServices();builder.Services.AddServiceModelMetadata();
+var app=builder.Build();
+app.UseMiddleware<BankErrorMiddleware>();
+app.UseServiceModel(services=>{
+ services.AddService<EurekaBankSoapService>();
+ var schemes=urls.Split(';').Select(u=>new Uri(u).Scheme).Distinct();
+ foreach(var scheme in schemes)services.AddServiceEndpoint<EurekaBankSoapService,IEurekaBankSoapService>(new BasicHttpBinding(scheme=="https"?BasicHttpSecurityMode.Transport:BasicHttpSecurityMode.None){MaxReceivedMessageSize=2097152},"/EurekaBankSoap.svc");
+ var metadata=app.Services.GetRequiredService<ServiceMetadataBehavior>();metadata.HttpGetEnabled=true;metadata.HttpsGetEnabled=true;
 });
-app.MapGet("/", () => Results.Redirect("/EurekaBankSoap.svc?wsdl"));
+app.MapGet("/",()=>Results.Redirect("/EurekaBankSoap.svc?wsdl"));
+app.MapGet("/health",async(EurekaDbContext db)=>{try{return await db.Database.CanConnectAsync()?Results.Ok(new{status="ready",database="SQL Server"}):Results.StatusCode(503);}catch{return Results.StatusCode(503);}});
 app.Run();

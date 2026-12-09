@@ -7,8 +7,7 @@
       "launchBrowser": true,
       "applicationUrl": "http://localhost:5140",
       "environmentVariables": {
-        "ASPNETCORE_ENVIRONMENT": "Development",
-        "EUREKABANK_URL": "http://localhost:51241/EurekaBankSoap.svc"
+        "ASPNETCORE_ENVIRONMENT": "Development"
       }
     }
   }

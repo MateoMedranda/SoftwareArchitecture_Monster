@@ -1,0 +1,8 @@
+{
+  "$kind": "collection",
+  "name": "EurekaBank SOAP local",
+  "description": "Consultas sin movimientos de dinero. Base inicial local requerida.",
+  "variables": {
+    "base_url": "http://localhost:51241"
+  }
+}

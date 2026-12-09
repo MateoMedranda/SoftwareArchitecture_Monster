@@ -1,0 +1,13 @@
+{
+  "profiles": {
+    "EurekaBank.Console": {
+      "commandName": "Project",
+      "environmentVariables": {}
+    },
+    "WSL": {
+      "commandName": "WSL2",
+      "distributionName": "",
+      "environmentVariables": {}
+    }
+  }
+}

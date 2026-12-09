@@ -1,0 +1,8 @@
+{
+  "profiles": {
+    "EurekaBank.Desktop": {
+      "commandName": "Project",
+      "environmentVariables": {}
+    }
+  }
+}

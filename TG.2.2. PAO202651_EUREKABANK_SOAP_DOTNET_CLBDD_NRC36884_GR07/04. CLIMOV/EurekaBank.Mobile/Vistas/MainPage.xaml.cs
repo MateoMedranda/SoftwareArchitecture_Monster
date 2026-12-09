@@ -43,6 +43,8 @@ public partial class MainPage : ContentPage
             LoginCard.IsVisible = false;
             Dashboard.IsVisible = true;
             StaffNavigation.IsVisible = controlador.EsPersonal;
+            AdminMashupNavigation.IsVisible = controlador.EsAdministrador;
+            AdminMashupNavigation.IsVisible = controlador.EsAdministrador;
             OperationsSection.IsVisible = false;
             AccountsSection.IsVisible = false;
             ShowSection("SUMMARY");
@@ -84,7 +86,16 @@ public partial class MainPage : ContentPage
         try
         {
             var result = await Task.Run(controlador.Cuentas);
-            Accounts.ItemsSource = result.Data ?? [];
+            var all=result.Data??[];
+            var profile=await Task.Run(controlador.Perfil);
+            var own=profile.Data?.Accounts??[];
+            Accounts.ItemsSource=own;
+            Origin.ItemsSource=own.Where(a=>a.Status=="ACTIVA").ToList();
+            CashAccount.ItemsSource=all.Where(a=>a.Status=="ACTIVA").ToList();
+            MovementAccount.ItemsSource=all;
+            if(Origin.Items.Count>0)Origin.SelectedIndex=0;
+            if(CashAccount.Items.Count>0)CashAccount.SelectedIndex=0;
+            if(MovementAccount.Items.Count>0)MovementAccount.SelectedIndex=0;
             SummaryStatus.Text = result.Message;
         }
         catch (Exception ex)
@@ -97,7 +108,7 @@ public partial class MainPage : ContentPage
 
     private async void QueryMovements(object sender, EventArgs e)
     {
-        if (string.IsNullOrWhiteSpace(MovementAccount.Text))
+        if (MovementAccount.SelectedItem is not AccountDto)
         {
             MovementStatus.Text = "Ingresa el número de cuenta.";
             return;
@@ -107,7 +118,7 @@ public partial class MainPage : ContentPage
         MovementStatus.Text = "Consultando movimientos...";
         try
         {
-            var result = await Task.Run(() => controlador.Movimientos(MovementAccount.Text.Trim()));
+            var result = await Task.Run(() => controlador.Movimientos(((AccountDto)MovementAccount.SelectedItem!).Number));
             Movements.ItemsSource = result.Data ?? [];
             MovementStatus.Text = result.Message;
         }
@@ -133,7 +144,7 @@ public partial class MainPage : ContentPage
         TransferStatus.Text = "Enviando transferencia...";
         try
         {
-            var result = await Task.Run(() => controlador.Transferir(Origin.Text ?? "", Destination.Text ?? "", amount));
+            var result = await Task.Run(() => controlador.Transferir((Origin.SelectedItem as AccountDto)?.Number ?? "", Destination.Text ?? "", amount));
             TransferStatus.Text = result.Message;
             if (result.Ok) await LoadSummaryAsync();
         }
@@ -160,7 +171,7 @@ public partial class MainPage : ContentPage
         CashStatus.Text = "Registrando operación...";
         try
         {
-            var result = await Task.Run(() => controlador.Operar(CashAccount.Text ?? "", type, amount));
+            var result = await Task.Run(() => controlador.Operar((CashAccount.SelectedItem as AccountDto)?.Number ?? "", type, amount));
             CashStatus.Text = result.Message;
             if (result.Ok) await LoadSummaryAsync();
         }

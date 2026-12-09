@@ -1,0 +1,9 @@
+<Project>
+ <Import Project="$(MSBuildThisFileDirectory)..\Directory.Build.props" />
+ <PropertyGroup>
+  <TargetFramework></TargetFramework>
+  <!-- Rutas cortas y distintas para que SOAP y REST no compartan archivos Android. -->
+  <BaseIntermediateOutputPath>$(TEMP)\EurekaBank\Rest\obj\</BaseIntermediateOutputPath>
+  <DefaultItemExcludes>$(DefaultItemExcludes);$(MSBuildProjectDirectory)\obj\**</DefaultItemExcludes>
+ </PropertyGroup>
+</Project>

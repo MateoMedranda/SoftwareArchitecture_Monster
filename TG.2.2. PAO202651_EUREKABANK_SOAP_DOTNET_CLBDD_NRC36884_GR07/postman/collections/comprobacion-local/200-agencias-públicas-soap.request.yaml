@@ -1,0 +1,22 @@
+{
+  "$kind": "http-request",
+  "name": "Agencias públicas SOAP",
+  "order": 200,
+  "url": "{{base_url}}/EurekaBankSoap.svc",
+  "method": "POST",
+  "body": {
+    "type": "xml",
+    "content": "<s:Envelope xmlns:s=\"http://schemas.xmlsoap.org/soap/envelope/\"><s:Body><GetAgencies xmlns=\"https://eurekabank.edu.ec/soap\"/></s:Body></s:Envelope>"
+  },
+  "headers": {
+    "Content-Type": "text/xml; charset=utf-8",
+    "SOAPAction": "\"https://eurekabank.edu.ec/soap/EurekaBankSoap/GetAgencies\""
+  },
+  "scripts": [
+    {
+      "type": "afterResponse",
+      "language": "text/javascript",
+      "code": "pm.test('SOAP responde',()=>pm.response.to.have.status(200));pm.test('Agencias desde SQL',()=>{pm.expect(pm.response.text()).to.include('AgencyDto');pm.expect(pm.response.text()).to.include('Latitud');});"
+    }
+  ]
+}

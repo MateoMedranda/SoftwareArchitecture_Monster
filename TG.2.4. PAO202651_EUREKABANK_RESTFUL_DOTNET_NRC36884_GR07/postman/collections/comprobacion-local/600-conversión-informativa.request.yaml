@@ -1,0 +1,22 @@
+{
+  "$kind": "http-request",
+  "name": "Conversión informativa",
+  "order": 600,
+  "url": "{{base_url}}/api/v1/conversion",
+  "method": "POST",
+  "body": {
+    "type": "json",
+    "content": "{\"amount\": 100, \"from\": \"USD\", \"to\": \"USD\"}"
+  },
+  "headers": {
+    "Content-Type": "application/json",
+    "Authorization": "Bearer {{token}}"
+  },
+  "scripts": [
+    {
+      "type": "afterResponse",
+      "language": "text/javascript",
+      "code": "const r=pm.response.json();pm.test('Identidad sin modificar saldo',()=>{pm.expect(r.ok).to.eql(true);pm.expect(r.data.rate).to.eql(1);pm.expect(r.data.result).to.eql(100);});"
+    }
+  ]
+}

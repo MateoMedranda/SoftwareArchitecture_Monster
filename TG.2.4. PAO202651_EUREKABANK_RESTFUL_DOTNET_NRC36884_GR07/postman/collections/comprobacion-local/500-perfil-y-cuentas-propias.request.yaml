@@ -1,0 +1,17 @@
+{
+  "$kind": "http-request",
+  "name": "Perfil y cuentas propias",
+  "order": 500,
+  "url": "{{base_url}}/api/v1/profile",
+  "method": "GET",
+  "headers": {
+    "Authorization": "Bearer {{token}}"
+  },
+  "scripts": [
+    {
+      "type": "afterResponse",
+      "language": "text/javascript",
+      "code": "const r=pm.response.json();pm.test('Perfil propio disponible',()=>{pm.expect(r.ok).to.eql(true);pm.expect(r.data.userName).to.eql('CLIENTE1');pm.expect(r.data.accounts).to.be.an('array');});"
+    }
+  ]
+}

@@ -5,7 +5,7 @@ using EurekaBank.Mobile.Servicios;
 namespace EurekaBank.Mobile.Controladores;
 
 /// <summary>Controlador MVC para la vista MAUI; conserva únicamente la sesión de la aplicación.</summary>
-public sealed class BancaControlador : IDisposable
+public sealed partial class BancaControlador : IDisposable
 {
     private EurekaBankSoapClient? soap;
     private EurekaBankSoapClient Soap => soap ??= new EurekaBankSoapClient();

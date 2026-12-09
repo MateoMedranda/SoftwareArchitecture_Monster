@@ -1,3 +1,10 @@
-var builder = WebApplication.CreateBuilder(args);
-builder.Services.AddControllersWithViews(); builder.Services.AddSession();
-var app = builder.Build(); app.UseStaticFiles(); app.UseRouting(); app.UseSession(); app.MapControllerRoute(name: "default", pattern: "{controller=Bank}/{action=Login}/{id?}"); app.Run();
+using EurekaBank.Configuration;
+EnvironmentFile.Load();
+var builder=WebApplication.CreateBuilder(args);
+builder.WebHost.UseUrls(Environment.GetEnvironmentVariable("ASPNETCORE_URLS")??builder.Configuration["EUREKABANK_WEB_URL"]??"http://localhost:5140");
+builder.Services.AddControllersWithViews(options=>options.SuppressImplicitRequiredAttributeForNonNullableReferenceTypes=true);builder.Services.AddDistributedMemoryCache();
+builder.Services.AddSession(options=>{options.IdleTimeout=TimeSpan.FromMinutes(60);options.Cookie.Name=".EurekaBank.Web.Soap";options.Cookie.HttpOnly=true;options.Cookie.IsEssential=true;options.Cookie.SameSite=SameSiteMode.Lax;});
+builder.Services.AddHttpClient("EurekaBankRest",client=>{client.BaseAddress=new Uri((builder.Configuration["EUREKABANK_REST_URL"]??"http://localhost:62558/api/v1").TrimEnd('/')+"/");client.Timeout=TimeSpan.FromSeconds(30);});
+var app=builder.Build();
+app.UseExceptionHandler("/Bank/Failure");app.UseStaticFiles();app.UseRouting();app.UseSession();
+app.MapControllerRoute("default","{controller=Bank}/{action=Login}/{id?}");app.Run();

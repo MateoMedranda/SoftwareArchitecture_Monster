@@ -31,3 +31,7 @@ sqlserver_data/
 Thumbs.db
 Desktop.ini
 .DS_Store
+
+.development.env
+**/.development.env
+**/target/

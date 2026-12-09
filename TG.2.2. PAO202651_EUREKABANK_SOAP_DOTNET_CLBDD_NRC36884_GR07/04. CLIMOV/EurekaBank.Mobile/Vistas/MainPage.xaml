@@ -34,7 +34,7 @@
             <!-- Inicio de sesión -->
             <Frame x:Name="LoginCard" BackgroundColor="White" CornerRadius="24" Padding="26">
                 <VerticalStackLayout Spacing="12">
-                    <Image Source="logo.jpg"
+                    <Image Source="logo.png"
                            HeightRequest="86"
                            WidthRequest="86"
                            Aspect="AspectFit"
@@ -60,7 +60,7 @@
                                        IsRunning="False"
                                        Color="#23689B"
                                        HorizontalOptions="Center" />
-                    <Label x:Name="LoginStatus" TextColor="#BD4253" />
+                    <Button Text="Buscar agencias y rutas" CommandParameter="AGENCIES" Clicked="OpenMashup"/><Label x:Name="LoginStatus" TextColor="#BD4253" />
                     <Button x:Name="LoginButton"
                             Text="Ingresar a mi banca"
                             Clicked="SignIn"
@@ -119,7 +119,7 @@
             <!-- Banca autenticada -->
             <VerticalStackLayout x:Name="Dashboard" IsVisible="False" Spacing="14">
                 <Grid ColumnDefinitions="Auto,*,Auto" Padding="2,0">
-                    <Image Grid.Column="0" Source="logo.jpg" WidthRequest="34" HeightRequest="34" Aspect="AspectFit" Margin="0,0,9,0" />
+                    <Image Grid.Column="0" Source="logo.png" WidthRequest="34" HeightRequest="34" Aspect="AspectFit" Margin="0,0,9,0" />
                     <VerticalStackLayout Grid.Column="1" Spacing="0">
                         <Label x:Name="Welcome" FontSize="18" FontAttributes="Bold" TextColor="#123A5A" />
                         <Label Text="Banca digital segura" FontSize="11" TextColor="#597083" />
@@ -145,7 +145,7 @@
                             <Button Text="Operar" CommandParameter="OPERATIONS" Clicked="Navigate" />
                             <Button Text="Cuentas" CommandParameter="ACCOUNTS" Clicked="Navigate" />
                         </HorizontalStackLayout>
-                        <Button Text="Perfil" CommandParameter="PROFILE" Clicked="Navigate" />
+                        <Button Text="Conversiones" CommandParameter="FX" Clicked="OpenMashup"/><Button Text="Pago QR" CommandParameter="QR" Clicked="OpenMashup"/><Button Text="Historial QR" CommandParameter="HISTORY" Clicked="OpenMashup"/><Button Text="Agencias y rutas" CommandParameter="AGENCIES" Clicked="OpenMashup"/><HorizontalStackLayout x:Name="AdminMashupNavigation" IsVisible="False" Spacing="8"><Button Text="Comercios y QR" CommandParameter="MERCHANTS" Clicked="OpenMashup"/><Button Text="Clientes" CommandParameter="CUSTOMERS" Clicked="OpenMashup"/></HorizontalStackLayout><Button Text="Perfil" CommandParameter="PROFILE" Clicked="Navigate" />
                     </HorizontalStackLayout>
                 </ScrollView>
 
@@ -179,7 +179,7 @@
                 <VerticalStackLayout x:Name="MovementsSection" IsVisible="False" Spacing="12">
                     <Label Text="Movimientos" FontSize="25" FontAttributes="Bold" TextColor="#123A5A" />
                     <Label Text="Consulta el historial de una cuenta." TextColor="#597083" />
-                    <Entry x:Name="MovementAccount" Placeholder="Número de cuenta" Keyboard="Numeric" />
+                    <Picker x:Name="MovementAccount" Title="Cuenta a consultar" ItemDisplayBinding="{Binding Label}" TextColor="#123A5A" BackgroundColor="White"/>
                     <Button x:Name="MovementButton" Text="Consultar historial" Clicked="QueryMovements" BackgroundColor="#23689B" TextColor="White" />
                     <Label x:Name="MovementStatus" TextColor="#087D55" />
                     <CollectionView x:Name="Movements" HeightRequest="360">
@@ -203,7 +203,7 @@
                     <VerticalStackLayout Spacing="12">
                         <Label Text="Transferir dinero" FontSize="24" FontAttributes="Bold" TextColor="#123A5A" />
                         <Label Text="Envía dinero entre cuentas activas." TextColor="#597083" />
-                        <Entry x:Name="Origin" Placeholder="Cuenta origen" Keyboard="Numeric" />
+                        <Picker x:Name="Origin" Title="Cuenta de origen" ItemDisplayBinding="{Binding Label}" TextColor="#123A5A" BackgroundColor="White"/>
                         <Entry x:Name="Destination" Placeholder="Cuenta destino" Keyboard="Numeric" />
                         <Entry x:Name="Amount" Placeholder="Monto (ej. 7,20)" Keyboard="Numeric" />
                         <Label x:Name="TransferStatus" TextColor="#087D55" />
@@ -219,7 +219,7 @@
                             <Picker x:Name="CashType" SelectedIndex="0">
                                 <Picker.Items><x:String>Depósito</x:String><x:String>Retiro</x:String></Picker.Items>
                             </Picker>
-                            <Entry x:Name="CashAccount" Placeholder="Número de cuenta" Keyboard="Numeric" />
+                            <Picker x:Name="CashAccount" Title="Cuenta de la operación" ItemDisplayBinding="{Binding Label}" TextColor="#123A5A" BackgroundColor="White"/>
                             <Entry x:Name="CashAmount" Placeholder="Monto (ej. 7,20)" Keyboard="Numeric" />
                             <Label x:Name="CashStatus" TextColor="#087D55" />
                             <Button x:Name="CashButton" Text="Registrar operación" Clicked="RegisterCashOperation" BackgroundColor="#23689B" TextColor="White" />
