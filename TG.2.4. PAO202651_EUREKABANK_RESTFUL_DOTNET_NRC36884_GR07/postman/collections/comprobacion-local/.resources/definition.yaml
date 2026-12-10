@@ -1,8 +1,0 @@
-{
-  "$kind": "collection",
-  "name": "EurekaBank REST local",
-  "description": "Consultas sin movimientos de dinero. Base inicial local requerida.",
-  "variables": {
-    "base_url": "http://localhost:62558"
-  }
-}

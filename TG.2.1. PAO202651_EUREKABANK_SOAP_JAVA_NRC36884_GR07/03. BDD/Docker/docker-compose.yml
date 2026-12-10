@@ -1,0 +1,33 @@
+name: eurekabank-rest-local
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: ${MYSQL_CONTAINER_NAME:-eurekabank_rest_mysql}
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-admin}
+      MYSQL_DATABASE: eurekabank_db
+      MYSQL_USER: MONSTER
+      MYSQL_PASSWORD: ${MYSQL_APP_PASSWORD:-MONSTER9}
+      TZ: America/Guayaquil
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+      - --default-time-zone=-05:00
+      - --sql-mode=STRICT_TRANS_TABLES,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION
+    ports:
+      - "127.0.0.1:${MYSQL_LOCAL_PORT:-3308}:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./01-inicializar.sql:/docker-entrypoint-initdb.d/01-inicializar.sql:ro
+      - ./02-permisos.sql:/docker-entrypoint-initdb.d/02-permisos.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "MYSQL_PWD=\"$$MYSQL_ROOT_PASSWORD\" mysql -h127.0.0.1 -uroot -Nse \"SELECT COUNT(*)=11 FROM information_schema.tables WHERE table_schema='eurekabank_db' AND table_type='BASE TABLE' AND table_name IN ('ROL','SUCURSAL','USUARIO','CUENTA','PERTENECE','TOKEN','TRANSACCION','ESTABLECIMIENTO','CODIGO_QR','PAGO','agencias')\" | grep -qx 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 40s
+    restart: unless-stopped
+volumes:
+  mysql_data:
+    # El volumen anterior del taller usa MySQL 8.4 y otro esquema; se conserva.
+    name: ${MYSQL_DATA_VOLUME:-eurekabank_rest_mysql_integrado_data}
