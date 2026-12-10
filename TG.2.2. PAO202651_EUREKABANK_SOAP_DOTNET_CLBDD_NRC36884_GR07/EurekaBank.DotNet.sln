@@ -36,8 +36,10 @@ Global
 		{5FD85533-7E64-4C65-92EF-778AF76C1A01}.Release|Any CPU.Build.0 = Release|Any CPU
 		{AFCD1E3B-BBB3-4E72-A0E2-5BE4FA763D1C}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{AFCD1E3B-BBB3-4E72-A0E2-5BE4FA763D1C}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{AFCD1E3B-BBB3-4E72-A0E2-5BE4FA763D1C}.Debug|Any CPU.Deploy.0 = Debug|Any CPU
 		{AFCD1E3B-BBB3-4E72-A0E2-5BE4FA763D1C}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{AFCD1E3B-BBB3-4E72-A0E2-5BE4FA763D1C}.Release|Any CPU.Build.0 = Release|Any CPU
+		{AFCD1E3B-BBB3-4E72-A0E2-5BE4FA763D1C}.Release|Any CPU.Deploy.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

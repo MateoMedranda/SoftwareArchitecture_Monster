@@ -6,7 +6,8 @@
       "environmentVariables": {
         "ASPNETCORE_ENVIRONMENT": "Development"
       },
-      "applicationUrl": "http://localhost:51241"
+      "applicationUrl": "http://0.0.0.0:51241",
+      "launchUrl": "http://localhost:51241/EurekaBankSoap.svc?wsdl"
     },
     "IIS Express": {
       "commandName": "IISExpress",

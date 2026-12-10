@@ -62,6 +62,9 @@ const fixture = {code: 'Ok', routes: [
             await page.waitForFunction(() => document.querySelectorAll('#routes .route-button').length === 2);
             await page.locator('#fastest').click();
             assert.equal(await page.locator('#routes .route-button').nth(0).getAttribute('aria-pressed'), 'true');
+            const drawing = await page.evaluate(() => { const map = document.querySelector('#map'), svg = map.querySelector('.leaflet-overlay-pane svg'), line = map.querySelector('path.leaflet-interactive'); return { mapWidth: map.clientWidth, svgWidth: svg.getBoundingClientRect().width, svgHeight: svg.getBoundingClientRect().height, lineWidth: line.getBoundingClientRect().width, mapHeight: map.clientHeight }; });
+            assert(drawing.svgWidth >= drawing.mapWidth && drawing.svgHeight >= drawing.mapHeight, 'El SVG de rutas conserva el tamaño del mapa, sin aplicar 22px de los iconos');
+            assert(drawing.lineWidth > 50, 'La ruta tiene un trazo visible en el mapa');
         });
         await check('MAP10 menor distancia y seleccion manual', async () => {
             await page.locator('#shortest').click();

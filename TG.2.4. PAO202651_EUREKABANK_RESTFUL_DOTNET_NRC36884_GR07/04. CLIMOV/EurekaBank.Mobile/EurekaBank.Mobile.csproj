@@ -1,9 +1,10 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFrameworks>net10.0-android</TargetFrameworks>
+    <TargetFramework>net10.0-android</TargetFramework>
     <OutputType>Exe</OutputType>
     <UseMaui>true</UseMaui>
     <SingleProject>true</SingleProject>
+    <RuntimeIdentifiers>android-arm;android-arm64;android-x64</RuntimeIdentifiers>
     <ApplicationTitle>EUREKABANK REST</ApplicationTitle>
     <ApplicationId>ec.edu.eurekabank.mobile.rest</ApplicationId>
   </PropertyGroup>
@@ -13,4 +14,4 @@
   <ItemGroup>
     <PackageReference Include="Microsoft.Maui.Controls" Version="10.0.20" />
   </ItemGroup>
-<PropertyGroup><TrimMode>copy</TrimMode><ApplicationDisplayVersion>2.0</ApplicationDisplayVersion><ApplicationVersion>2</ApplicationVersion></PropertyGroup><ItemGroup><PackageReference Include="ZXing.Net.Maui.Controls" Version="0.10.4"/><MauiAsset Include="Resources\Raw\**" LogicalName="%(RecursiveDir)%(Filename)%(Extension)"/></ItemGroup><PropertyGroup><GenerateDocumentationFile>false</GenerateDocumentationFile><AndroidPackageFormats>apk</AndroidPackageFormats></PropertyGroup></Project>
+<PropertyGroup><TrimMode>copy</TrimMode><ApplicationDisplayVersion>2.0</ApplicationDisplayVersion><ApplicationVersion>2</ApplicationVersion></PropertyGroup><ItemGroup><PackageReference Include="ZXing.Net.Maui.Controls" Version="0.10.4"/><MauiAsset Include="Resources\Raw\**" LogicalName="%(RecursiveDir)%(Filename)%(Extension)"/></ItemGroup><PropertyGroup><GenerateDocumentationFile>false</GenerateDocumentationFile><AndroidPackageFormats>apk</AndroidPackageFormats><EmbedAssembliesIntoApk>true</EmbedAssembliesIntoApk></PropertyGroup></Project>

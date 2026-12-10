@@ -1,9 +1,10 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFrameworks>net10.0-android</TargetFrameworks>
+    <TargetFramework>net10.0-android</TargetFramework>
     <OutputType>Exe</OutputType>
     <UseMaui>true</UseMaui>
     <SingleProject>true</SingleProject>
+    <RuntimeIdentifiers>android-arm;android-arm64;android-x64</RuntimeIdentifiers>
     <ApplicationTitle>EUREKABANK</ApplicationTitle>
     <ApplicationId>ec.edu.eurekabank.mobile.soap</ApplicationId>
   </PropertyGroup>
@@ -15,4 +16,4 @@
     <PackageReference Include="System.ServiceModel.Http" Version="8.1.2" />
     <PackageReference Include="System.ServiceModel.Primitives" Version="8.1.2" />
   </ItemGroup>
-<PropertyGroup><TrimMode>copy</TrimMode><ApplicationDisplayVersion>2.0</ApplicationDisplayVersion><ApplicationVersion>2</ApplicationVersion></PropertyGroup><ItemGroup><PackageReference Include="ZXing.Net.Maui.Controls" Version="0.10.4"/><MauiAsset Include="Resources\Raw\**" LogicalName="%(RecursiveDir)%(Filename)%(Extension)"/></ItemGroup><ItemGroup><PackageReference Include="System.Security.Cryptography.Pkcs" Version="10.0.13" /></ItemGroup><ItemGroup><PackageReference Include="System.Security.Cryptography.Xml" Version="10.0.13" /></ItemGroup><PropertyGroup><GenerateDocumentationFile>false</GenerateDocumentationFile><AndroidPackageFormats>apk</AndroidPackageFormats></PropertyGroup></Project>
+<PropertyGroup><TrimMode>copy</TrimMode><ApplicationDisplayVersion>2.0</ApplicationDisplayVersion><ApplicationVersion>2</ApplicationVersion></PropertyGroup><ItemGroup><PackageReference Include="ZXing.Net.Maui.Controls" Version="0.10.4"/><MauiAsset Include="Resources\Raw\**" LogicalName="%(RecursiveDir)%(Filename)%(Extension)"/></ItemGroup><ItemGroup><PackageReference Include="System.Security.Cryptography.Pkcs" Version="10.0.13" /></ItemGroup><ItemGroup><PackageReference Include="System.Security.Cryptography.Xml" Version="10.0.13" /></ItemGroup><PropertyGroup><GenerateDocumentationFile>false</GenerateDocumentationFile><AndroidPackageFormats>apk</AndroidPackageFormats><EmbedAssembliesIntoApk>true</EmbedAssembliesIntoApk></PropertyGroup></Project>

@@ -4,7 +4,7 @@ using EurekaBank.Configuration;
 using Microsoft.EntityFrameworkCore;
 EnvironmentFile.Load();
 var builder=WebApplication.CreateBuilder(args);
-var urls=Environment.GetEnvironmentVariable("ASPNETCORE_URLS")??builder.Configuration["EUREKABANK_SERVER_URL"]??"http://localhost:62558";
+var urls=Environment.GetEnvironmentVariable("ASPNETCORE_URLS")??builder.Configuration["EUREKABANK_SERVER_URL"]??"http://0.0.0.0:62558";
 builder.WebHost.UseUrls(urls);
 builder.Services.AddDbContext<EurekaDbContext>(options=>options.UseSqlServer(ConexionDB.Build(builder.Configuration),sql=>sql.CommandTimeout(25)));
 builder.Services.AddScoped<EurekaBankService>();builder.Services.AddScoped<MashupService>();builder.Services.AddMemoryCache();

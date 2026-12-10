@@ -6,7 +6,8 @@
       "environmentVariables": {
         "ASPNETCORE_ENVIRONMENT": "Development"
       },
-      "applicationUrl": "http://localhost:62558"
+      "applicationUrl": "http://0.0.0.0:62558",
+      "launchUrl": "http://localhost:62558/swagger"
     },
     "IIS Express": {
       "commandName": "IISExpress",

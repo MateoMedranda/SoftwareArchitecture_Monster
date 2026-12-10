@@ -83,12 +83,12 @@
                            CornerRadius="12">
                         <VerticalStackLayout Spacing="8">
                             <Label Text="Servidor SOAP" FontAttributes="Bold" TextColor="#123A5A" />
-                            <Label Text="Emulador local: http://10.0.2.2:62556"
+                            <Label Text="Emulador local: http://10.0.2.2:51241"
                                    FontSize="11"
                                    TextColor="#597083" />
                             <Border Style="{StaticResource FieldBorder}">
                                 <Entry x:Name="EndpointEntry"
-                                       Placeholder="http://10.0.2.2:62556/EurekaBankSoap.svc"
+                                       Placeholder="http://10.0.2.2:51241/EurekaBankSoap.svc"
                                        Keyboard="Url"
                                        ClearButtonVisibility="WhileEditing"
                                        BackgroundColor="Transparent"
