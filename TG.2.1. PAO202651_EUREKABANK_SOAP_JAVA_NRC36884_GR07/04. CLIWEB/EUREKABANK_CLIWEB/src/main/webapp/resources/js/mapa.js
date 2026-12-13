@@ -4,7 +4,7 @@
     const byId = function (id) { return document.getElementById(id); };
     if (!core) { byId('map-status').textContent = 'No se cargaron los controles del mapa. Actualiza la página.'; return; }
     const catalogRequest = core.latestRequest(), routeRequest = core.latestRequest();
-    let map, markers, routeLayer, originMarker, origin, selected, agencies = [], routes = [], geoVersion = 0, mapResizeObserver;
+    let map, markers, routeRenderer, routeLayer, originMarker, origin, selected, agencies = [], routes = [], geoVersion = 0, mapResizeObserver;
     const markerById = new Map();
     const routeStatus = byId('routes-status'), routeList = byId('routes');
     byId('fastest').addEventListener('click', function () { drawRoute(core.bestIndex(routes, 'fastest')); });
@@ -52,6 +52,7 @@
             label.textContent = entry[0]; value.textContent = plain(entry[1]); details.append(label, value);
         });
         renderList();
+        message('Agencia seleccionada: ' + agency.nombre + '. ' + (origin ? 'Pulsa Calcular rutas para ver el recorrido.' : 'Define un punto de partida.'));
         if (map && focus) {
             map.stop();
             map.setView([agency.latitud, agency.longitud], Math.max(map.getZoom(), 14), {animate: false});
@@ -100,11 +101,16 @@
     function drawRoute(index) {
         if (!map || index < 0 || !routes[index]) return;
         if (routeLayer) routeLayer.remove();
-        routeLayer = L.geoJSON(routes[index].geometry, {style: {color: '#087d91', weight: 6, opacity: 0.9}}).addTo(map);
+        // Canvas evita que los estilos SVG de los iconos recorten el recorrido.
+        routeLayer = L.geoJSON(routes[index].geometry, {renderer: routeRenderer, bubblingMouseEvents: false, style: {color: '#087d91', weight: 6, opacity: 0.9}}).addTo(map);
+        map.closePopup();
         map.stop(); map.invalidateSize({pan: false});
         map.fitBounds(routeLayer.getBounds(), {padding: [35, 35], animate: false});
         Array.from(routeList.children).forEach(function (button, i) { button.setAttribute('aria-pressed', String(i === index)); });
         routeStatus.textContent = 'Ruta ' + (index + 1) + ' seleccionada: ' + core.distance(routes[index].distance) + ' · ' + core.duration(routes[index].duration) + ' estimados. Los tiempos no incluyen tráfico en vivo.';
+        message('Ruta hacia ' + selected.nombre + ': ' + core.distance(routes[index].distance) + ' · ' + core.duration(routes[index].duration) + ' estimados.');
+        // El botón queda debajo del mapa; vuelve al recorrido cuando esté listo.
+        byId('map').scrollIntoView({block: 'center', behavior: 'auto'});
     }
     async function calculate() {
         if (!origin || !selected || !map) return;
@@ -128,7 +134,10 @@
             byId('fastest').disabled = false; byId('shortest').disabled = false; drawRoute(fastest);
             if (routes.length === 1) routeStatus.textContent += ' OSRM devolvió una sola ruta; ambos criterios seleccionan esta alternativa.';
             byId('calculate').textContent = 'Volver a calcular'; updateCalculate();
-        } catch (error) { clearRoutes('No se pudieron calcular rutas. ' + error.message); }
+        } catch (error) {
+            const text = 'No se pudieron calcular rutas. ' + error.message;
+            clearRoutes(text); message(text, true);
+        }
     }
     byId('reload').addEventListener('click', loadAgencies);
     byId('agency-search').addEventListener('input', renderList);
@@ -158,6 +167,7 @@
         // Evita que ajustes consecutivos de origen, agencia y ruta se solapen.
         map = L.map('map', {zoomAnimation: false, fadeAnimation: false, markerZoomAnimation: false}).setView([-1.4, -78.4], 7);
         L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(map);
+        routeRenderer = L.canvas({padding: 0.2});
         markers = L.layerGroup().addTo(map);
         map.on('click', function (event) { setOrigin({lat: event.latlng.lat, lng: event.latlng.lng}, 'Origen marcado en el mapa'); });
         // Leaflet debe recalcular su tamaño cuando cambia la rejilla responsive.

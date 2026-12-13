@@ -26,8 +26,10 @@ La conexión se lee **solo en el servidor** desde `.development.env`, en la raí
 Cuando tengas SQL Server en la nube, prepara allí las mismas tablas con el script y agrega o descomenta **una sola variable**:
 
 ```dotenv
-ConnectionStrings__EurekaBank=Server=tcp:TU_HOST,1433;Database=arquitectura_db;User ID=TU_USUARIO;Password=TU_CLAVE;Encrypt=True;TrustServerCertificate=False
+ConnectionStrings__EurekaBank=Server=tcp:TU_HOST,1433;Database=arquitectura_db;User ID=TU_USUARIO;Password=TU_CLAVE;Encrypt=True;TrustServerCertificate=True
 ```
+
+`TrustServerCertificate=True` evita el error *"The certificate chain was issued by an authority that is not trusted"* con AWS RDS, cuya CA interna no está en el almacén local. Para validar de verdad el certificado, instala el bundle de CAs de Amazon RDS y usa `TrustServerCertificate=False`. Si usas las variables `DB_*` en su lugar, define `DB_ENCRYPT=true` y `DB_TRUST_SERVER_CERTIFICATE=true`.
 
 Esa cadena completa tiene prioridad sobre `DB_*`. Reinicia el servidor; no debes cambiar ni recompilar el código. Para volver a local, comenta la cadena. Hazlo en los dos proyectos si quieres que ambos apunten a la misma base. Las variables del proceso tienen prioridad sobre el archivo; `EUREKABANK_ENV_FILE` permite indicar su ruta al publicar fuera de esta carpeta.
 
