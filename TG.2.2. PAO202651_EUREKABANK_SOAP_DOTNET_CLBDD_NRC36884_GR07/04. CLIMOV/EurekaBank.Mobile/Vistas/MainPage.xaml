@@ -12,6 +12,12 @@
             <Setter Property="HeightRequest" Value="50" />
             <Setter Property="Margin" Value="0,3" />
         </Style>
+        <!-- Botones sin color propio: verde oscuro con texto claro para evitar el fondo oscuro con letras negras del tema. -->
+        <Style TargetType="Button">
+            <Setter Property="BackgroundColor" Value="#0F6E5D" />
+            <Setter Property="TextColor" Value="#EAF7F2" />
+            <Setter Property="CornerRadius" Value="10" />
+        </Style>
         <Style TargetType="Picker">
             <Setter Property="TextColor" Value="#123A5A" />
             <Setter Property="TitleColor" Value="#5B7187" />
