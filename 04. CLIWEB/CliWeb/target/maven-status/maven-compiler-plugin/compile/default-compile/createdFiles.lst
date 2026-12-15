@@ -1,0 +1,5 @@
+ec\edu\monster\cliweb\resources\JakartaEE11Resource.class
+ec\edu\monster\cliweb\modelos\Partido.class
+ec\edu\monster\cliweb\servicios\ConfiguracionServicios.class
+ec\edu\monster\cliweb\JakartaRestConfiguration.class
+ec\edu\monster\cliweb\controladores\InicioController.class

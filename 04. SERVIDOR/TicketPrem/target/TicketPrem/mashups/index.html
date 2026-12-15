@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Ticket Premium · Mapa, monedas y QR</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <style>
+    :root{font-family:Inter,Segoe UI,Arial,sans-serif;color:#142a42;background:#eef3f8;--navy:#0c2340;--gold:#d6ad45;--muted:#64758a;--line:#dbe3ed}
+    *{box-sizing:border-box}body{margin:0}.top{background:var(--navy);color:white;padding:22px max(24px,calc((100% - 1180px)/2));display:flex;justify-content:space-between;align-items:center}.brand{font-weight:800;letter-spacing:.08em}.brand span{color:var(--gold)}.wrap{max-width:1180px;margin:28px auto;padding:0 20px}.intro h1{margin:0 0 8px;font-size:30px}.intro p{margin:0 0 22px;color:var(--muted)}.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}.card{background:white;border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:0 8px 24px #1b35520b}.wide{grid-column:1/-1}.card h2{font-size:18px;margin:0 0 15px;display:flex;gap:10px;align-items:center}.badge{font-size:12px;background:#edf3fa;padding:5px 9px;border-radius:99px;color:#36516f}label{display:block;font-size:13px;font-weight:650;margin:12px 0 6px}input,select,button{font:inherit}input,select{width:100%;padding:11px;border:1px solid #cbd6e2;border-radius:9px;color:var(--navy);background:white}button{border:0;border-radius:9px;background:var(--navy);color:white;font-weight:700;padding:11px 15px;cursor:pointer;margin-top:13px}button:hover{background:#17436d}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.result{margin-top:13px;padding:12px;background:#f2f6fa;border-radius:9px;min-height:44px;color:#263f5a}.hint{font-size:12px;color:var(--muted);line-height:1.5}#map{height:360px;border-radius:12px;margin-top:15px;background:#e5ebf2}.qrrow{display:flex;align-items:center;gap:18px}.qrrow img{width:180px;height:180px;border:1px solid var(--line);border-radius:12px}.hidden{display:none}.error{color:#a52a2a}.total{font-size:24px;font-weight:800;color:var(--navy)}footer{text-align:center;color:var(--muted);font-size:12px;padding:22px}@media(max-width:760px){.grid{grid-template-columns:1fr}.wide{grid-column:auto}.top{padding:18px 20px}.intro h1{font-size:24px}.qrrow{align-items:flex-start;flex-direction:column}}
+  </style>
+</head>
+<body>
+  <header class="top"><div class="brand">TICKET <span>PREMIUM</span> · FIFA 2026</div><div>Experiencia móvil y web</div></header>
+  <main class="wrap">
+    <section class="intro"><h1>Tu partido, tu ruta y tu pago</h1><p>Consulta la ruta al estadio, convierte el total de tu factura y crea una intención de pago QR.</p></section>
+    <div class="grid">
+      <section class="card wide">
+        <h2>01 · Cómo llegar <span class="badge">OSRM · OpenStreetMap</span></h2>
+        <label for="stadium">Estadio</label><select id="stadium"><option value="">Cargando estadios…</option></select>
+        <div class="row"><div><label for="lat">Tu latitud</label><input id="lat" type="number" step="any" placeholder="Usar mi ubicación"></div><div><label for="lon">Tu longitud</label><input id="lon" type="number" step="any" placeholder="Usar mi ubicación"></div></div>
+        <button id="locate">Usar mi ubicación</button> <button id="route">Calcular ruta</button>
+        <div id="routeInfo" class="result">Elige un estadio y comparte tu ubicación para ver la ruta.</div><div id="map"></div>
+      </section>
+      <section class="card">
+        <h2>02 · Revisa en otra moneda <span class="badge">Frankfurter</span></h2>
+        <label for="cedula">Cédula del comprador</label><input id="cedula" inputmode="numeric" placeholder="Cédula registrada">
+        <button id="loadInvoices">Cargar mis facturas</button>
+        <label for="invoice">Factura</label><select id="invoice"><option value="">Primero carga tus facturas</option></select>
+        <div id="usdTotal" class="result">Total original en USD</div>
+        <label for="currency">Mostrar equivalente</label><select id="currency"><option>EUR</option><option>MXN</option><option>CAD</option><option>GBP</option><option>JPY</option><option>BRL</option><option>CHF</option></select>
+        <button id="convert">Consultar conversión referencial</button><div id="conversion" class="result">La conversión no cambia el total facturado en USD.</div>
+      </section>
+      <section class="card">
+        <h2>03 · Pago por QR <span class="badge">Solicitud pendiente</span></h2>
+        <p class="hint">La compra reserva los asientos durante 15 minutos. Al confirmar el banco la reserva se convierte en venta; si vence, se libera.</p>
+        <label for="qrCedula">Cédula del comprador</label><input id="qrCedula" inputmode="numeric" placeholder="Cédula registrada">
+        <label for="seatCodes">Códigos de asiento</label><input id="seatCodes" placeholder="TK-..., TK-... (separados por coma)">
+        <button id="createQr">Crear compra y generar QR</button>
+        <div id="qrResult" class="result">El QR representa una intención de pago, no una transferencia liquidada.</div>
+      </section>
+    </div>
+  </main>
+  <footer>Las conversiones son referenciales. La moneda de facturación y pago del proyecto es USD.</footer>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+    const api='../api'; let invoices=[]; let map, routeLayer, markerLayer, paymentTimer;
+    const $=id=>document.getElementById(id);
+    const message=(id,text,error=false)=>{$(id).textContent=text;$(id).classList.toggle('error',error)};
+    const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    async function request(url,options){const r=await fetch(url,options);const data=await r.json();if(!r.ok)throw new Error(data.message||data.error||`HTTP ${r.status}`);return data}
+    function initMap(){map=L.map('map').setView([39.5,-98.35],3);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap contributors'}).addTo(map);}
+    async function loadStadiums(){try{const stadiums=await request(`${api}/estadios`);$('stadium').innerHTML='<option value="">Selecciona un estadio</option>'+stadiums.map(s=>`<option value="${esc(s.codigo)}">${esc(s.nombre)} · ${esc(s.direccion||s.ciudad||'')}</option>`).join('')}catch(e){$('stadium').innerHTML='<option value="">No se pudieron cargar los estadios</option>';message('routeInfo',e.message,true)}}
+    $('locate').onclick=()=>{if(!navigator.geolocation){message('routeInfo','Este navegador no ofrece geolocalización.',true);return}navigator.geolocation.getCurrentPosition(p=>{$('lat').value=p.coords.latitude.toFixed(6);$('lon').value=p.coords.longitude.toFixed(6);map.setView([p.coords.latitude,p.coords.longitude],13)},e=>message('routeInfo',`No se pudo obtener la ubicación: ${e.message}`,true),{enableHighAccuracy:true,timeout:10000})};
+    $('route').onclick=async()=>{try{const code=$('stadium').value,lat=$('lat').value,lon=$('lon').value;if(!code||!lat||!lon)throw new Error('Elige el estadio e indica tu ubicación.');const r=await request(`${api}/mapa/estadios/${encodeURIComponent(code)}/ruta?origenLat=${encodeURIComponent(lat)}&origenLon=${encodeURIComponent(lon)}`);if(routeLayer)map.removeLayer(routeLayer);if(markerLayer)map.removeLayer(markerLayer);routeLayer=L.geoJSON(r.geometria,{style:{color:'#d1a536',weight:6}}).addTo(map);markerLayer=L.layerGroup([L.marker([r.origenLat,r.origenLon]).bindPopup('Tu ubicación'),L.marker([r.destinoLat,r.destinoLon]).bindPopup(`${esc(r.estadio)}<br>${esc(r.direccion||'')}`)]).addTo(map);map.fitBounds(routeLayer.getBounds(),{padding:[30,30]});message('routeInfo',`${r.estadio} · ${r.direccion||'Dirección no registrada'} · ${(r.distanciaMetros/1000).toFixed(1)} km · ${Math.round(r.duracionSegundos/60)} min aprox. · Ruta en auto`)}catch(e){message('routeInfo',e.message,true)}};
+    $('loadInvoices').onclick=async()=>{try{const cedula=$('cedula').value.trim();if(!cedula)throw new Error('Ingresa la cédula del comprador.');invoices=await request(`${api}/facturas?cliente=${encodeURIComponent(cedula)}`);$('invoice').innerHTML='<option value="">Selecciona factura</option>'+invoices.map(f=>`<option value="${esc(f.numero)}">${esc(f.numero)} · $${esc(f.total)} · ${esc(f.fecha)}</option>`).join('');message('conversion',invoices.length?`${invoices.length} factura(s) cargada(s).`:'No hay facturas para esta cédula.')}catch(e){message('conversion',e.message,true)}};
+    $('invoice').onchange=()=>{const f=invoices.find(x=>x.numero===$('invoice').value);$('usdTotal').innerHTML=f?`Total factura: <span class="total">$${Number(f.total).toFixed(2)} USD</span>`:'Total original en USD'};
+    $('convert').onclick=async()=>{try{const f=invoices.find(x=>x.numero===$('invoice').value);if(!f)throw new Error('Selecciona una factura.');const c=$('currency').value;const r=await request(`${api}/monedas/convertir?monto=${encodeURIComponent(f.total)}&base=USD&destino=${encodeURIComponent(c)}`);message('conversion',`$${Number(r.importe).toFixed(2)} USD ≈ ${Number(r.convertido).toFixed(2)} ${r.quote} · tasa ${Number(r.tasa).toPrecision(6)} · fecha ${r.fecha} · referencia Frankfurter`)}catch(e){message('conversion',e.message,true)}};
+    $('createQr').onclick=async()=>{try{const cedula=$('qrCedula').value.trim(),asientos=$('seatCodes').value.split(',').map(x=>x.trim()).filter(Boolean);if(!cedula||!asientos.length)throw new Error('Ingresa la cédula y al menos un código de asiento.');if(paymentTimer)clearInterval(paymentTimer);const p=await request(`${api}/pagos/qr/checkout`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({clienteCedula:cedula,asientos})});const option=document.createElement('option');option.value=p.facturaNumero;option.textContent=`${p.facturaNumero} · $${Number(p.importe).toFixed(2)} · QR pendiente`;$('invoice').prepend(option);$('invoice').value=p.facturaNumero;invoices.unshift({numero:p.facturaNumero,total:p.importe,fecha:new Date().toISOString()});$('invoice').dispatchEvent(new Event('change'));$('qrResult').innerHTML=`<div class="qrrow"><img alt="Código QR de pago pendiente" src="${p.qrDataUri}"><div><strong id="paymentStatus">${esc(p.estado)}</strong><br>Factura ${esc(p.facturaNumero)}<br>${Number(p.importe).toFixed(2)} ${esc(p.moneda)}<br>Vence: ${new Date(p.fechaExpiracion).toLocaleString()}<p class="hint">${p.modoDemo?'Modo demostración. No se ha transferido dinero.':'Solicitud enviada al proveedor de pagos configurado.'}</p></div></div>`;paymentTimer=setInterval(async()=>{try{const status=await request(`${api}/pagos/${encodeURIComponent(p.id)}`);const label=document.getElementById('paymentStatus');if(label)label.textContent=status.estado;if(status.estado!=='PENDIENTE')clearInterval(paymentTimer)}catch(e){clearInterval(paymentTimer)}},5000)}catch(e){message('qrResult',e.message,true)}};
+    initMap();loadStadiums();
+  </script>
+</body>
+</html>

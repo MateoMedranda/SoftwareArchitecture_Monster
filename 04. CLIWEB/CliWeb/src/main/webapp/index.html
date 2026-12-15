@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ticket Premium Monster</title>
+  <link rel="stylesheet" href="vistas/app.css">
+</head>
+<body>
+<header>
+  <b>🏆 TICKET PREMIUM MONSTER</b>
+  <nav>
+    <button data-page="inicio">Inicio</button>
+    <button data-page="partidos">Partidos</button>
+    <button data-page="compras">Mis pagos</button>
+    <button data-page="admin" id="adminTab" hidden>Administración</button>
+  </nav>
+  <span id="who">Invitado</span>
+  <button id="registerButton">Crear usuario</button>
+  <button id="loginButton">Iniciar sesión</button>
+  <button id="logoutButton" hidden>Cerrar sesión</button>
+</header>
+<main>
+  <div id="notice" role="status"></div>
+  <section id="inicio" class="hero">
+    <div><small>MONDIAL DE FÚTBOL · 2026</small><h1>Vive la emoción<br>del torneo</h1><p>Elige tu partido y reserva tus asientos.</p><button class="gold" data-page="partidos">VER PARTIDOS</button></div>
+    <div class="ball">⚽</div>
+  </section>
+  <section id="partidos" class="page"><h1>CATÁLOGO DE PARTIDOS</h1><div id="matches" class="grid"></div></section>
+  <section id="asientos" class="page"><button data-page="partidos">← Partidos</button><h1 id="seatTitle">Selecciona tus asientos</h1><div id="seatInfo"></div><div id="seatGrid" class="seats"></div><button class="gold" id="checkout">Continuar a facturación</button></section>
+  <section id="facturacion" class="page"><h1>FACTURACIÓN</h1><div class="panel"><label>Cédula del cliente <input id="cedula" placeholder="Ej. 1712345678" readonly></label><label>Forma de pago <select id="payment"><option>EFECTIVO</option><option>CREDITO</option></select></label><label id="termLabel" hidden>Plazo en meses <input id="term" type="number" min="3" max="18" value="6"></label><h3>Resumen de entradas</h3><div id="invoiceSummary"></div><button class="gold" id="pay">PAGAR AHORA</button><button id="payQr">Pagar con QR</button></div></section>
+  <section id="compras" class="page"><h1 id="paymentsTitle">MIS PAGOS Y TABLAS</h1><p id="paymentsHint" class="muted"></p><div id="purchases" class="grid"></div></section>
+  <section id="admin" class="page"><h1>ADMINISTRACIÓN</h1><div class="panel"><h2>Pagos y tablas de todos los usuarios</h2><button class="gold" id="showPayments">Actualizar pagos</button><div id="adminPayments"></div><h2>Administración de partidos</h2><div class="adminToolbar"><button id="showMatches">Ver partidos</button><button class="gold" id="newMatch">Registrar partido</button></div><div id="matchForm" hidden><h3>Datos del partido</h3><label>Código <input id="mCode" placeholder="PAR-101"></label><label>Local <input id="mHome"></label><label>Visitante <input id="mAway"></label><label>Fecha/hora <input id="mDate" type="datetime-local"></label><label>Código estadio <input id="mStadium" placeholder="EST-001"></label><button class="gold" id="saveMatch">Guardar partido</button><button id="cancelMatch">Cancelar</button></div><div id="adminMatches"></div></div></section>
+</main>
+<dialog id="loginDialog"><form id="loginForm"><h2>Iniciar sesión</h2><img src="assets/login-photo.jpg" alt="Ticket Premium" class="login-image"><label>Usuario o cédula<input id="user" required autocomplete="username"></label><label>Contraseña<input id="password" type="password" required autocomplete="current-password"></label><p class="muted">Administrador: MONSTER / MONSTER9</p><button class="gold">Entrar</button><button type="button" id="cancelLogin">Cancelar</button></form></dialog>
+<dialog id="registerDialog"><form id="registerForm"><h2>Crear cuenta</h2><label>Cédula<input id="rCedula" required maxlength="20" inputmode="numeric"></label><label>Nombre<input id="rNombre" required maxlength="100"></label><label>Apellido<input id="rApellido" required maxlength="100"></label><label>Fecha de nacimiento<input id="rFecha" type="date" required></label><label>Género<input id="rGenero" maxlength="20"></label><label>Teléfono<input id="rTelefono" maxlength="20"></label><label>Correo electrónico<input id="rEmail" type="email" maxlength="200"></label><label>Contraseña (mínimo 8 caracteres)<input id="rPassword" type="password" minlength="8" required autocomplete="new-password"></label><button class="gold">Crear usuario</button><button type="button" id="cancelRegister">Cancelar</button></form></dialog>
+<script src="servicios/api.js"></script><script src="controladores/app.js"></script>
+</body>
+</html>

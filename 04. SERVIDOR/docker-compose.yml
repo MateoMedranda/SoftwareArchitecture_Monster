@@ -1,0 +1,32 @@
+# Pruebas locales. Para apuntar a la base real de Aiven sobrescriba DB_URL,
+# DB_USERNAME y DB_PASSWORD en el entorno antes de levantar los servicios.
+# Ejemplo Aiven:
+#   DB_URL=jdbc:mysql://HOST:PORT/defaultdb?sslMode=REQUIRED&allowPublicKeyRetrieval=true&serverTimezone=UTC
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: ticketpremium-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: root123
+      MYSQL_DATABASE: defaultdb
+      MYSQL_USER: appuser
+      MYSQL_PASSWORD: appuser123
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./Scripts/00_UnifiedDB_MySQL.sql:/docker-entrypoint-initdb.d/00_unified.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-proot123"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks:
+      - ticketpremium-net
+
+
+networks:
+
+volumes:
+  mysql_data:
