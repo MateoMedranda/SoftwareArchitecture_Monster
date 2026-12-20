@@ -1,0 +1,246 @@
+{
+  "info": {
+    "name": "TicketPremium Java RESTful MySQL",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base",
+      "value": "http://localhost:9083/TICKETPREMIUM_RESTFUL/api"
+    },
+    {
+      "key": "token",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Salud",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base}}/health"
+      }
+    },
+    {
+      "name": "Login CLIENTE1",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": "{{base}}/auth/login",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"usuario\": \"CLIENTE1\",\n  \"password\": \"MONSTER9\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "if(pm.response.code===200)pm.collectionVariables.set(\"token\",pm.response.json().Token);"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Partidos futuros",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": "{{base}}/partidos"
+      }
+    },
+    {
+      "name": "Asientos",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": "{{base}}/partidos/PAR-001/asientos"
+      }
+    },
+    {
+      "name": "Reservar",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": "{{base}}/reservas",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"asientos\": [\n    \"PAR-001-EST-012-GN-A01\"\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Evaluar crédito",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": "{{base}}/credito/evaluar"
+      }
+    },
+    {
+      "name": "Mis facturas",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": "{{base}}/facturas"
+      }
+    },
+    {
+      "name": "Mis cuentas para QR",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": "{{base}}/pagos/cuentas"
+      }
+    },
+    {
+      "name": "Generar QR",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": "{{base}}/pagos/qr",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"clave\": \"{{uuid}}\",\n  \"metodo\": \"QR\",\n  \"plazo\": 6,\n  \"asientos\": [\n    {\n      \"asiento\": \"REEMPLAZAR_POR_LIBRE\",\n      \"ocupante\": \"Ocupante\"\n    }\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Resolver QR",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": "{{base}}/pagos/qr/resolver",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"contenido\": \"REEMPLAZAR_TOKEN_O_URL\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Confirmar débito QR",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": "{{base}}/pagos/qr/confirmar",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"contenido\": \"REEMPLAZAR_TOKEN_O_URL\",\n  \"cuentaOrigen\": \"DEMO-001\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Monedas",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": "{{base}}/mashups/monedas?importe=100&origen=USD&destino=EUR"
+      }
+    },
+    {
+      "name": "Estadios para mapa",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": "{{base}}/mashups/estadios?q=Mexico"
+      }
+    },
+    {
+      "name": "Administrar partidos (MONSTER)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": "{{base}}/admin/partidos"
+      }
+    }
+  ]
+}

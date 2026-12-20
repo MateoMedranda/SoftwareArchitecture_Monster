@@ -1,0 +1,10 @@
+.env
+.development.env
+target/
+build/
+.gradle/
+local.properties
+*.log
+.idea/
+.vs/
+

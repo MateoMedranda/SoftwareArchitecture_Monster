@@ -1,2 +1,0 @@
-// Configuración de los dos servicios; se puede ajustar desde las herramientas del navegador.
-window.TicketApi={fed:localStorage.fedApi||'https://localhost:8181/FedFutbol/api',ticket:localStorage.ticketApi||'https://localhost:8181/TicketPrem/api',async request(url,opt={}){let r=await fetch(url,{...opt,headers:{'Content-Type':'application/json',...(opt.headers||{})}});if(!r.ok){let t=await r.text();throw Error(t||`${r.status} ${r.statusText}`)}return r.status===204?null:r.json()}};

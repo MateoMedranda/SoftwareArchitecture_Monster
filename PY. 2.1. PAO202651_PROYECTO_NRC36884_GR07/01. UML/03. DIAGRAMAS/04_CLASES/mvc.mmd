@@ -1,0 +1,16 @@
+classDiagram
+ class Vista
+ class TicketControlador
+ class ClienteRestTicket
+ class Modelos
+ class TicketsRecurso
+ class TicketServicio
+ class TicketDAO
+ class ConexionBDD
+ Vista --> TicketControlador
+ TicketControlador --> Modelos
+ TicketControlador --> ClienteRestTicket
+ ClienteRestTicket --> TicketsRecurso : HTTP JSON
+ TicketsRecurso --> TicketServicio
+ TicketServicio --> TicketDAO
+ TicketDAO --> ConexionBDD

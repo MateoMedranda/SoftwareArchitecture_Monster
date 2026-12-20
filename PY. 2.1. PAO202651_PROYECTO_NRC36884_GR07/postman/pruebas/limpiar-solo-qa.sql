@@ -1,0 +1,22 @@
+-- Exclusivamente fixtures creados por verificar.cjs: QA-JAVA / QA-PASADO.
+USE TicketPremiumDB;
+START TRANSACTION;
+CREATE TEMPORARY TABLE qa_facturas AS SELECT DISTINCT f.Numero,f.CreditoCodigo FROM TicketPremiumDB.Facturas f JOIN TicketPremiumDB.DetallesFactura d ON d.FacturaNumero=f.Numero JOIN TicketPremiumDB.Asientos a ON a.Codigo=d.AsientoCodigo WHERE (f.Clave LIKE 'QA-JAVA-%' OR d.Ocupante LIKE 'QA-JAVA%') AND a.PartidoCodigo='QA-JAVA';
+CREATE TEMPORARY TABLE qa_pagos AS SELECT p.* FROM BancoDB.PagosTicketPremium p JOIN qa_facturas f ON f.Numero=p.FacturaNumero;
+CREATE TEMPORARY TABLE qa_deltas(Numero varchar(50) COLLATE utf8mb4_unicode_ci PRIMARY KEY,Delta decimal(18,2));
+INSERT INTO qa_deltas SELECT CuentaOrigen,SUM(Importe) FROM qa_pagos GROUP BY CuentaOrigen;
+INSERT INTO qa_deltas SELECT CuentaDestino,-SUM(Importe) FROM qa_pagos GROUP BY CuentaDestino ON DUPLICATE KEY UPDATE Delta=qa_deltas.Delta+VALUES(Delta);
+UPDATE BancoDB.Cuentas c JOIN qa_deltas d ON d.Numero=c.Numero SET c.Saldo=c.Saldo+d.Delta;
+DELETE p FROM BancoDB.PagosTicketPremium p JOIN qa_pagos q ON q.Referencia=p.Referencia;
+DELETE m FROM BancoDB.Movimientos m JOIN qa_pagos q ON m.Codigo=q.MovimientoDebito OR m.Codigo=q.MovimientoCredito;
+DELETE a FROM BancoDB.Amortizaciones a JOIN qa_facturas q ON q.CreditoCodigo=a.CreditoCodigo;
+DELETE c FROM BancoDB.Creditos c JOIN qa_facturas q ON q.CreditoCodigo=c.Codigo;
+DELETE q FROM TicketPremiumDB.PagosQr q LEFT JOIN qa_facturas f ON f.Numero=q.FacturaNumero WHERE f.Numero IS NOT NULL OR JSON_UNQUOTE(JSON_EXTRACT(q.CompraJson,'$.Clave')) LIKE 'QA-JAVA-%';
+DELETE d FROM TicketPremiumDB.DetallesFactura d JOIN qa_facturas q ON q.Numero=d.FacturaNumero;
+DELETE f FROM TicketPremiumDB.Facturas f JOIN qa_facturas q ON q.Numero=f.Numero;
+DELETE FROM TicketPremiumDB.Asientos WHERE PartidoCodigo IN('QA-JAVA','QA-PASADO');
+DELETE FROM TicketPremiumDB.Partidos WHERE Codigo IN('QA-JAVA','QA-PASADO');
+DELETE FROM FifaDB.LocalidadesPartido WHERE PartidoCodigo IN('QA-JAVA','QA-PASADO');
+DELETE FROM FifaDB.PartidosFutbol WHERE Codigo IN('QA-JAVA','QA-PASADO');
+COMMIT;
+SELECT 'Restantes QA',COUNT(*) FROM TicketPremiumDB.Partidos WHERE Codigo IN('QA-JAVA','QA-PASADO');

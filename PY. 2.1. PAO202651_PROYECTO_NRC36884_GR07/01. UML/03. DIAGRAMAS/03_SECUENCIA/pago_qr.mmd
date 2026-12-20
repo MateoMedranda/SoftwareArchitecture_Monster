@@ -1,0 +1,19 @@
+sequenceDiagram
+ actor Cliente
+ participant Vista
+ participant Controlador
+ participant REST
+ participant FIFA
+ participant Banco
+ participant MySQL
+ Cliente->>Vista: Seleccionar QR
+ Vista->>Controlador: Generar pago
+ Controlador->>REST: POST pagos/qr
+ REST->>MySQL: Reservar asientos y guardar QR
+ REST-->>Vista: Imagen PNG y token
+ Cliente->>Vista: Escanear cámara y autorizar cuenta
+ Vista->>REST: POST pagos/qr/confirmar
+ REST->>FIFA: Confirmar venta idempotente
+ FIFA->>Banco: Validar y debitar cuenta propia
+ Banco->>MySQL: Transacción inventario + débito + factura
+ MySQL-->>Cliente: Comprobante

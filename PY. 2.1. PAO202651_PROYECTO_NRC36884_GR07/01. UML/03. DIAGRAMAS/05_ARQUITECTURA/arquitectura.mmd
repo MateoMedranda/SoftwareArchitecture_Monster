@@ -1,0 +1,13 @@
+flowchart LR
+ subgraph Clientes MVC
+ W[JSF web]
+ S[Swing]
+ C[Consola Java]
+ A[Android Java]
+ end
+ W & S & C & A -->|REST JSON| T[Jakarta REST / Payara]
+ T --> F[FIFA: inventario y ventas]
+ F --> B[Banco: crédito y débito]
+ T & F & B --> D[(MySQL: TicketPremiumDB / FifaDB / BancoDB)]
+ T --> M[OSRM / Frankfurter]
+ W & A --> L[Leaflet / OpenStreetMap]

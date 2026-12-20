@@ -1,0 +1,12 @@
+flowchart TD
+ A[Iniciar sesión] --> B[Elegir partido futuro]
+ B --> C[Elegir asientos y ocupantes]
+ C --> D[Reservar / revisar carrito]
+ D --> E{Pago}
+ E -->|Efectivo| F[Descuento12% e IVA15%]
+ E -->|Crédito| G[Evaluar cupo y plazo]
+ E -->|QR| H[Escanear cámara y confirmar cuenta]
+ F --> I[Transacción MySQL]
+ G --> I
+ H --> I
+ I --> J[Factura y entradas]

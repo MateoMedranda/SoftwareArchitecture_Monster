@@ -1,0 +1,15 @@
+erDiagram
+ Paises ||--o{ Estadios : contiene
+ Estadios ||--o{ Localidades : tiene
+ Estadios ||--o{ Partidos : recibe
+ Partidos ||--o{ Asientos : ofrece
+ Localidades ||--o{ Asientos : agrupa
+ Clientes ||--o{ Facturas : compra
+ Facturas ||--o{ DetallesFactura : incluye
+ Asientos ||--o| DetallesFactura : vendido
+ Clientes ||--o{ PagosQr : genera
+ Clientes ||--o{ Creditos : solicita
+ Creditos ||--o{ Amortizaciones : cuotas
+ ClientesBanco ||--o{ Cuentas : posee
+ Cuentas ||--o{ Movimientos : registra
+
