@@ -1,1 +1,7 @@
-<resources><style name="Theme.TicketPremium" parent="Theme.MaterialComponents.DayNight.NoActionBar"><item name="colorPrimary">#D8B545</item><item name="colorPrimaryVariant">#A98B27</item><item name="colorAccent">#D8B545</item><item name="android:windowLightStatusBar">false</item><item name="android:statusBarColor">#081626</item><item name="android:navigationBarColor">#081626</item><item name="android:windowActionModeOverlay">true</item><item name="android:windowBackground">#081626</item></style></resources>
+<resources>
+<style name="Theme.TicketPremium" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+<item name="colorPrimary">#E8BF62</item><item name="colorPrimaryVariant">#B99545</item><item name="colorOnPrimary">#081422</item><item name="colorSecondary">#79D5CB</item><item name="colorOnSecondary">#081422</item><item name="colorSurface">#12263B</item><item name="colorOnSurface">#F5F6FA</item><item name="android:fontFamily">sans-serif</item><item name="android:windowBackground">#081422</item><item name="android:statusBarColor">#081422</item><item name="android:navigationBarColor">#101F31</item><item name="android:windowLightStatusBar">false</item><item name="android:windowLightNavigationBar">false</item><item name="android:colorAccent">#E8BF62</item><item name="android:windowActionModeOverlay">true</item><item name="materialAlertDialogTheme">@style/TicketDialog</item>
+</style>
+<style name="TicketDialog" parent="ThemeOverlay.MaterialComponents.MaterialAlertDialog"><item name="colorSurface">#14293E</item><item name="colorOnSurface">#F5F6FA</item><item name="colorPrimary">#E8BF62</item></style>
+<style name="TicketNavText"><item name="android:textSize">10sp</item><item name="android:fontFamily">sans-serif-medium</item></style>
+</resources>
