@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>TicketPremium RESTful API - Swagger UI</title>
+    <link rel="stylesheet" href="webjars/swagger-ui/5.36.0/swagger-ui.css">
+</head>
+<body>
+<div id="swagger-ui"></div>
+<script src="webjars/swagger-ui/5.36.0/swagger-ui-bundle.js"></script>
+<script src="webjars/swagger-ui/5.36.0/swagger-ui-standalone-preset.js"></script>
+<script>
+    window.onload = function () {
+        const ui = SwaggerUIBundle({
+            url: 'api/openapi.json',
+            dom_id: '#swagger-ui',
+            deepLinking: true,
+            persistAuthorization: true,
+            tryItOutEnabled: true,
+            filter: true,
+            displayRequestDuration: true,
+            presets: [
+                SwaggerUIBundle.presets.apis,
+                SwaggerUIStandalonePreset
+            ],
+            plugins: [
+                SwaggerUIBundle.plugins.DownloadUrl
+            ],
+            layout: 'StandaloneLayout',
+            responseInterceptor: function (response) {
+                try {
+                    const obj = response && response.obj ? response.obj : response;
+                    if (!obj) {
+                        return response;
+                    }
+                    let data = obj.body !== undefined ? obj.body : (obj.data !== undefined ? obj.data : obj.text);
+                    if (typeof data === 'string') {
+                        data = JSON.parse(data);
+                    }
+                    // La respuesta de POST /auth/login incluye Token, Usuario, Cedula, Nombre y Rol.
+                    if (data && typeof data.Token === 'string' && typeof data.Rol === 'string'
+                            && typeof data.Usuario === 'string') {
+                        ui.preauthorizeApiKey('bearerAuth', data.Token);
+                    }
+                } catch (e) {
+                    // La autorización automática es opcional; ignorar respuestas no JSON.
+                }
+                return response;
+            }
+        });
+        window.ui = ui;
+    };
+</script>
+</body>
+</html>
